@@ -1,52 +1,53 @@
-{\footnotesize
+\begin{table}[!htbp]
+\centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{llrrrr}
-\caption{Repeated structural measurements on the static-induced graph. Each trial value averages all drivers (LCC, WCC, $Q$) or all within-trial driver pairs (IoU). SD is the sample standard deviation of the three trial values; it is not a confidence interval.}\label{tab:r2-structural-trials}\\
+\renewcommand{\arraystretch}{0.95}
+\caption{Repeated structural measurements on the static-induced graph. Each trial value averages drivers (LCC, WCC, $Q$) or within-trial driver pairs (IoU). SD is the sample standard deviation across three trial values, not a confidence interval.}
+\label{tab:r2-structural-trials}
+\begin{tabular}{llrrrr}
 \toprule
 Executable & Metric & Trial 1 & Trial 2 & Trial 3 & SD \\
-\midrule\endfirsthead
-\toprule
-Executable & Metric & Trial 1 & Trial 2 & Trial 3 & SD \\
-\midrule\endhead
-\bottomrule\endfoot
-cppcheck & LCC & 0.492112 & 0.492112 & 0.492112 & 0.000000 \\
-cppcheck & WCC & 30.750000 & 30.750000 & 30.750000 & 0.000000 \\
-cppcheck & $Q$ & 0.467853 & 0.467853 & 0.467853 & 0.000000 \\
-cppcheck & Node IoU & 0.849473 & 0.849473 & 0.849473 & 0.000000 \\
-cppcheck & Call-edge IoU & 0.788010 & 0.788010 & 0.788010 & 0.000000 \\
-ffmpeg & LCC & 0.632980 & 0.623116 & 0.616078 & 0.008490 \\
-ffmpeg & WCC & 449.210526 & 452.842105 & 458.631579 & 4.751537 \\
-ffmpeg & $Q$ & 0.565889 & 0.567137 & 0.571786 & 0.003108 \\
-ffmpeg & Node IoU & 0.835344 & 0.851716 & 0.857773 & 0.011603 \\
-ffmpeg & Call-edge IoU & 0.721617 & 0.721089 & 0.723098 & 0.001041 \\
-git & LCC & 0.933203 & 0.933531 & 0.933185 & 0.000195 \\
-git & WCC & 26.166667 & 26.000000 & 26.166667 & 0.096225 \\
-git & $Q$ & 0.649607 & 0.650742 & 0.646511 & 0.002190 \\
-git & Node IoU & 0.433138 & 0.432701 & 0.434415 & 0.000891 \\
-git & Call-edge IoU & 0.395629 & 0.394829 & 0.393600 & 0.001022 \\
-h5dump & LCC & 0.968852 & 0.968169 & 0.968330 & 0.000357 \\
-h5dump & WCC & 48.750000 & 48.750000 & 49.500000 & 0.433013 \\
-h5dump & $Q$ & 0.547343 & 0.536819 & 0.548245 & 0.006352 \\
-h5dump & Node IoU & 0.891994 & 0.897936 & 0.891198 & 0.003682 \\
-h5dump & Call-edge IoU & 0.818309 & 0.822108 & 0.815090 & 0.003513 \\
-pdftops & LCC & 0.880673 & 0.885701 & 0.885570 & 0.002866 \\
-pdftops & WCC & 81.515152 & 76.939394 & 76.090909 & 2.917759 \\
-pdftops & $Q$ & 0.539204 & 0.529638 & 0.534877 & 0.004790 \\
-pdftops & Node IoU & 0.953473 & 0.952816 & 0.958945 & 0.003365 \\
-pdftops & Call-edge IoU & 0.965304 & 0.953484 & 0.967462 & 0.007525 \\
-python & LCC & 0.887776 & 0.889000 & 0.889554 & 0.000910 \\
-python & WCC & 191.391304 & 190.260870 & 191.739130 & 0.772886 \\
-python & $Q$ & 0.614210 & 0.619276 & 0.610745 & 0.004291 \\
-python & Node IoU & 0.947585 & 0.960201 & 0.945119 & 0.008090 \\
-python & Call-edge IoU & 0.933212 & 0.949210 & 0.927057 & 0.011435 \\
-snort & LCC & 0.530889 & 0.530889 & 0.530889 & 0.000000 \\
-snort & WCC & 578.555556 & 578.555556 & 578.555556 & 0.000000 \\
-snort & $Q$ & 0.749888 & 0.749888 & 0.749888 & 0.000000 \\
-snort & Node IoU & 0.994110 & 0.994110 & 0.994110 & 0.000000 \\
-snort & Call-edge IoU & 0.983113 & 0.983113 & 0.983113 & 0.000000 \\
-upx & LCC & 0.966866 & 0.966866 & 0.966866 & 0.000000 \\
-upx & WCC & 56.000000 & 56.000000 & 56.000000 & 0.000000 \\
-upx & $Q$ & 0.755549 & 0.755549 & 0.755549 & 0.000000 \\
-upx & Node IoU & 0.999194 & 0.999194 & 0.999194 & 0.000000 \\
-upx & Call-edge IoU & 0.999252 & 0.999252 & 0.999252 & 0.000000 \\
-\end{longtable}}
+\midrule
+\texttt{cppcheck} & LCC & 0.492112 & 0.492112 & 0.492112 & 0.000000 \\
+\texttt{cppcheck} & WCC & 30.750000 & 30.750000 & 30.750000 & 0.000000 \\
+\texttt{cppcheck} & $Q$ & 0.467853 & 0.467853 & 0.467853 & 0.000000 \\
+\texttt{cppcheck} & Node IoU & 0.849473 & 0.849473 & 0.849473 & 0.000000 \\
+\texttt{cppcheck} & Static call-edge IoU & 0.788010 & 0.788010 & 0.788010 & 0.000000 \\
+\texttt{ffmpeg} & LCC & 0.632980 & 0.623116 & 0.616078 & 0.008490 \\
+\texttt{ffmpeg} & WCC & 449.210526 & 452.842105 & 458.631579 & 4.751537 \\
+\texttt{ffmpeg} & $Q$ & 0.565889 & 0.567137 & 0.571786 & 0.003108 \\
+\texttt{ffmpeg} & Node IoU & 0.835344 & 0.851716 & 0.857773 & 0.011603 \\
+\texttt{ffmpeg} & Static call-edge IoU & 0.721617 & 0.721089 & 0.723098 & 0.001041 \\
+\texttt{git} & LCC & 0.933203 & 0.933531 & 0.933185 & 0.000195 \\
+\texttt{git} & WCC & 26.166667 & 26.000000 & 26.166667 & 0.096225 \\
+\texttt{git} & $Q$ & 0.649607 & 0.650742 & 0.646511 & 0.002190 \\
+\texttt{git} & Node IoU & 0.433138 & 0.432701 & 0.434415 & 0.000891 \\
+\texttt{git} & Static call-edge IoU & 0.395629 & 0.394829 & 0.393600 & 0.001022 \\
+\texttt{h5dump} & LCC & 0.968852 & 0.968169 & 0.968330 & 0.000357 \\
+\texttt{h5dump} & WCC & 48.750000 & 48.750000 & 49.500000 & 0.433013 \\
+\texttt{h5dump} & $Q$ & 0.547343 & 0.536819 & 0.548245 & 0.006352 \\
+\texttt{h5dump} & Node IoU & 0.891994 & 0.897936 & 0.891198 & 0.003682 \\
+\texttt{h5dump} & Static call-edge IoU & 0.818309 & 0.822108 & 0.815090 & 0.003513 \\
+\texttt{pdftops} & LCC & 0.880673 & 0.885701 & 0.885570 & 0.002866 \\
+\texttt{pdftops} & WCC & 81.515152 & 76.939394 & 76.090909 & 2.917759 \\
+\texttt{pdftops} & $Q$ & 0.539204 & 0.529638 & 0.534877 & 0.004790 \\
+\texttt{pdftops} & Node IoU & 0.953473 & 0.952816 & 0.958945 & 0.003365 \\
+\texttt{pdftops} & Static call-edge IoU & 0.965304 & 0.953484 & 0.967462 & 0.007525 \\
+\texttt{python} & LCC & 0.887776 & 0.889000 & 0.889554 & 0.000910 \\
+\texttt{python} & WCC & 191.391304 & 190.260870 & 191.739130 & 0.772886 \\
+\texttt{python} & $Q$ & 0.614210 & 0.619276 & 0.610745 & 0.004291 \\
+\texttt{python} & Node IoU & 0.947585 & 0.960201 & 0.945119 & 0.008090 \\
+\texttt{python} & Static call-edge IoU & 0.933212 & 0.949210 & 0.927057 & 0.011435 \\
+\texttt{snort} & LCC & 0.530889 & 0.530889 & 0.530889 & 0.000000 \\
+\texttt{snort} & WCC & 578.555556 & 578.555556 & 578.555556 & 0.000000 \\
+\texttt{snort} & $Q$ & 0.749888 & 0.749888 & 0.749888 & 0.000000 \\
+\texttt{snort} & Node IoU & 0.994110 & 0.994110 & 0.994110 & 0.000000 \\
+\texttt{snort} & Static call-edge IoU & 0.983113 & 0.983113 & 0.983113 & 0.000000 \\
+\texttt{upx} & LCC & 0.966866 & 0.966866 & 0.966866 & 0.000000 \\
+\texttt{upx} & WCC & 56.000000 & 56.000000 & 56.000000 & 0.000000 \\
+\texttt{upx} & $Q$ & 0.755549 & 0.755549 & 0.755549 & 0.000000 \\
+\texttt{upx} & Node IoU & 0.999194 & 0.999194 & 0.999194 & 0.000000 \\
+\texttt{upx} & Static call-edge IoU & 0.999252 & 0.999252 & 0.999252 & 0.000000 \\
+\bottomrule
+\end{tabular}
+\end{table}

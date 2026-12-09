@@ -15,6 +15,7 @@ from statistics import mean, median, stdev, variance
 import networkx as nx
 
 from analyze_revision_significance import holm, sign_pvalue
+from render_revision_tables import render_structural
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'reviewer2-artifact/structural-variability'
@@ -296,26 +297,7 @@ def summarize(executables):
                      f"{row['p_raw']:.7f} & {row['p_holm_5']:.7f} " + r'\\')
     lines += [r'\bottomrule', r'\end{tabular}']
     (OUT / 'structural_tests.tex').write_text('\n'.join(lines)+'\n')
-    lines = [r'{\footnotesize', r'\setlength{\tabcolsep}{4pt}',
-             r'\begin{longtable}{llrrrr}',
-             r'\caption{Repeated structural measurements on the static-induced graph. '
-             r'Each trial value averages all drivers (LCC, WCC, $Q$) or all within-trial '
-             r'driver pairs (IoU). SD is the sample standard deviation of the three '
-             r'trial values; it is not a confidence interval.}'
-             r'\label{tab:r2-structural-trials}\\',
-             r'\toprule', r'Executable & Metric & Trial 1 & Trial 2 & Trial 3 & SD \\',
-             r'\midrule\endfirsthead', r'\toprule',
-             r'Executable & Metric & Trial 1 & Trial 2 & Trial 3 & SD \\',
-             r'\midrule\endhead', r'\bottomrule\endfoot']
-    for exe in executables:
-        for metric, label in zip(['lcc','wcc','modularity','node_iou','edge_iou'],
-                                 ['LCC', 'WCC', '$Q$', 'Node IoU', 'Call-edge IoU']):
-            row = next(r for r in trial_sd if (r['executable'],r['variant'],r['metric']) ==
-                       (exe,'static_induced',metric))
-            cells = [exe, label] + [f"{row[key]:.6f}" for key in ['trial_1','trial_2','trial_3','sd']]
-            lines.append(' & '.join(cells)+r' \\')
-    lines += [r'\end{longtable}}']
-    (OUT / 'structural_trials.tex').write_text('\n'.join(lines)+'\n')
+    render_structural(trial_sd, OUT)
     audit = dict(executables=executables, trials=24, driver_trials=len(combined['drivers'])//2,
                  within_trial_driver_pairs=len(combined['pairs'])//2,
                  same_driver_trial_pairs=len(combined['repeated'])//2,

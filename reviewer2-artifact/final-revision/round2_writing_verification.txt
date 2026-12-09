@@ -1,0 +1,42 @@
+Round-2 writing and appendix verification — 2026-12-09
+
+Guideline source:
+/home/assl/GraphDissect_Round2_Writing_and_Appendix_Guidelines.md
+
+Scope
+- Added purposes, reading instructions, observations, and interpretations for
+  the 11 appendix tables; connected them to the main research questions.
+- Revised the research narrative, metric terminology, controlled-result
+  examples, practical implications, figure captions, and response excerpts.
+- Checked the online graph-marking/offline reconstruction boundary against
+  scheduler.cpp, scheduler.h, rq3_modularity.py, and rq4_overlap.py.
+- Moved the red historical-verification checklist to internal preparation;
+  factual evidence limitations remain in the manuscript and response.
+
+Numerical preservation
+- Historical numerical table rows in RQ1, RQ2, RQ5, and the domain inventory
+  match the paper's pre-edit HEAD.
+- Reformatted corpus (27), portfolio (9), and structural (40) rows retain
+  the same reported values as the code repository's pre-edit HEAD.
+- sensitivity_summary.csv and structural-variability/trial_summary_variation.csv
+  are unchanged. The renderer changes table presentation only.
+- All nine publication-table exports match their code-artifact sources.
+- No new fuzzing campaigns or historical-data reconstruction were performed.
+
+Document checks
+- Preserved 26 reviewer-comment blocks; matched 23 manuscript excerpts;
+  verified 45 exported response-reference keys.
+- Built clean/default/marked manuscripts (54 pages each), cover letter
+  (1 page), response (30 pages), cover plus response (31 pages), combined
+  checking package (83 pages), and internal preparation (4 pages).
+- No LaTeX errors, unresolved-reference markers, overfull boxes, or
+  oversized-float warnings in these final builds.
+- Visually checked driver examples, tool architecture, case-study figures,
+  the full 40-row structural table, and response Table R2.2.
+
+Not certified by this writing pass
+Historical coverage aggregation, duplicated executable entries, original
+figure inputs, original/controlled provenance, archived baseline ranking,
+original queue/allocation details, the attribution-mismatch cause, and final
+artifact packaging retain their existing verification status. The internal
+required_verification.tex checklist remains the governing register.

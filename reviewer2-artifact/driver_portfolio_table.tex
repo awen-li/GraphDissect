@@ -1,16 +1,17 @@
-\centering\scriptsize
-\begin{tabular}{llrrrrl}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrlll}
 \toprule
-Executable & Driver(s) & Seeds/$k$ & Nodes & Edges & Cohort & Node / edge trials \\
+Executable & \shortstack{Portfolio\\size $k$} & \shortstack{Median\\nodes} & \shortstack{Median\\CFG edges} & \shortstack{Protocol\\cohort} & \shortstack{Node trials\\(1/2/3)} & \shortstack{CFG-edge trials\\(1/2/3)} \\
 \midrule
-pdftops & 1 & 1 & 792 & 2967 & A & 772/794/792 / 2886/2972/2967 \\
-pdftops & 32 & 32 & 764 & 2990 & B & 782/761/764 / 3087/2990/2976 \\
-pdftops & 66 & 66 & 789 & 3098 & A & 780/809/789 / 3072/3160/3098 \\
-snort & 1 & 1 & 1280 & 6328 & A & 1280/1280/1280 / 6328/6329/6328 \\
-snort & 4 & 4 & 1284 & 6356 & B & 1284/1284/1284 / 6356/6356/6357 \\
-snort & 9 & 9 & 1284 & 6361 & A & 1284/1284/1284 / 6361/6361/6360 \\
-upx & 1 & 1 & 1750 & 5007 & A & 1750/1750/1750 / 5007/5007/5007 \\
-upx & 22 & 22 & 1756 & 5055 & A & 1756/1756/1756 / 5055/5055/5055 \\
-upx & 8 & 8 & 1753 & 5030 & A & 1753/1753/1753 / 5030/5030/5030 \\
+\texttt{pdftops} & 1 & 792 & 2,967 & A & 772/794/792 & 2,886/2,972/2,967 \\
+\texttt{pdftops} & 32 & 764 & 2,990 & B & 782/761/764 & 3,087/2,990/2,976 \\
+\texttt{pdftops} & 66 & 789 & 3,098 & A & 780/809/789 & 3,072/3,160/3,098 \\
+\texttt{snort} & 1 & 1,280 & 6,328 & A & 1,280/1,280/1,280 & 6,328/6,329/6,328 \\
+\texttt{snort} & 4 & 1,284 & 6,356 & B & 1,284/1,284/1,284 & 6,356/6,356/6,357 \\
+\texttt{snort} & 9 & 1,284 & 6,361 & A & 1,284/1,284/1,284 & 6,361/6,361/6,360 \\
+\texttt{upx} & 1 & 1,750 & 5,007 & A & 1,750/1,750/1,750 & 5,007/5,007/5,007 \\
+\texttt{upx} & 8 & 1,753 & 5,030 & A & 1,753/1,753/1,753 & 5,030/5,030/5,030 \\
+\texttt{upx} & 22 & 1,756 & 5,055 & A & 1,756/1,756/1,756 & 5,055/5,055/5,055 \\
 \bottomrule
 \end{tabular}

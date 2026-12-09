@@ -834,7 +834,7 @@ class RegionStudyGenerator:
             ax=ax,
             arrows=True,
             width=widths,
-            alpha=0.14,
+            alpha=0.70,
             edge_color="#9a9a9a",
             arrowsize=12,
             connectionstyle="arc3,rad=0.04",

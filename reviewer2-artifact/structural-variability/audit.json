@@ -1,0 +1,35 @@
+{
+  "executables": [
+    "cppcheck",
+    "ffmpeg",
+    "git",
+    "h5dump",
+    "pdftops",
+    "python",
+    "snort",
+    "upx"
+  ],
+  "trials": 24,
+  "driver_trials": 615,
+  "within_trial_driver_pairs": 12135,
+  "same_driver_trial_pairs": 615,
+  "networkx": "3.4.2",
+  "variants": [
+    "static_induced",
+    "observed_edges"
+  ],
+  "primary": "static_induced",
+  "test_family": [
+    "lcc",
+    "wcc",
+    "modularity",
+    "node_distance",
+    "edge_distance"
+  ],
+  "tie_absolute_tolerance": 1e-12,
+  "generator_sha256": "22d9fd80246ae0c9c02b11394b8bccc81cca413b0cd627f33fb8d6613f5ad6c4",
+  "plan_sha256": "0c2174e715739b60cbe0e0bca87463d0b18106c5dfb0e5813de012df4944bf45",
+  "empty_driver_observations": 0,
+  "empty_pair_unions": 0,
+  "excluded_driver_edge_attributions": 29381
+}

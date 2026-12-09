@@ -1,0 +1,9 @@
+{
+  "driver_trial_observations": 615,
+  "rq2_trials": 24,
+  "allocation_trials": 72,
+  "recorded_edge_incidences": 836392,
+  "excluded_edge_incidences": 29381,
+  "retained_executables": 43,
+  "retained_driver_specs": 760
+}

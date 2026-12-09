@@ -1,0 +1,42 @@
+Final-revision verification, 9 December 2026
+
+Manuscript and response:
+- All seven PDF targets built successfully; no undefined or multiply defined
+  references. Clean and marked manuscripts: 56 pages. Cover letter: one page.
+  Responses alone: 31 pages. Cover plus responses: 32 pages.
+- All 26 manuscript table captions appear in numerical order.
+- ACM reference-format page count matches the standalone manuscript.
+- 26 original review-comment blocks match the committed response verbatim.
+- 23 revised-manuscript excerpts match source text after whitespace and
+  explicitly identified citation omissions are normalized.
+- 45 distinct response reference keys match the clean manuscript AUX data.
+- Nine typeset table exports match their code-repository sources byte for byte.
+- All 56 cited bibliography keys have entries in the retained bibliography audit.
+- Clean PDF text contains no unresolved reference markers, local artifact
+  paths, SHA256 text, Reviewer 2 metadata, Working revision, or current-host text.
+- Cover letter and revised tool diagram visually inspected.
+- Four outstanding historical verification requirements labeled in red in
+  the response and internal preparation checklist; excluded from the clean paper.
+- Paper git diff --check passes.
+
+Retained evidence:
+- Campaign status and provenance files reconcile 226 complete campaigns and
+  7,632 nominal single-core hours: temporal 46; queue 24; scheduling 48;
+  driver/corpus 81; portfolios 27. No new fuzzing campaigns launched.
+- audit_final_revision.py re-read the 24 retained graphs and allocation logs:
+  615 driver/trial observations, 72 allocation summaries, 836,392 recorded
+  edge incidences and 29,381 endpoint-inconsistent incidences.
+- RQ2 CV and allocation tables regenerated from the audit CSVs.
+- Community measurement inventory contains 600 partition rows.
+- Retained driver inventory contains 760 specifications across 43 executables;
+  this is not treated as the original 854-driver validation population.
+- dataset_comparison.csv indexes 12 provenance factors for eight executables.
+
+Scope limits:
+guideline_status.csv records all 31 guideline items. Textual corrections and
+retained-data checks do not certify the unavailable original profiles,
+original figure inputs, exact historical runtime source, or final PoC package.
+attribution_review.txt records inspected code mechanisms without asserting a
+proven cause of the archived endpoint mismatches. bug_report.md distinguishes
+author-confirmed reproduction from local packaging and per-ID record mapping.
+Historical numerical reconstruction and final artifact release remain open.

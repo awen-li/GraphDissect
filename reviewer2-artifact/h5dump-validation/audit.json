@@ -1,0 +1,67 @@
+{
+  "networkx": "3.4.2",
+  "source_hashes_match": true,
+  "independent_parsers_match": true,
+  "independent_bfs_matches": true,
+  "all_three_exports_reproduced": true,
+  "covered_counts_match_72h_checkpoints": true,
+  "marked_is_induced_static_subgraph": true,
+  "omitted_covered_sets_identical_under_raw_static": true,
+  "raw_static_nodes": 5816,
+  "raw_static_edges": 73195,
+  "raw_main_reachable_nodes": 4025,
+  "graph_sha256": {
+    "benchmarks/hdf5/h5dump/callgraph_final.dot": "fa3741494f89c18b60a98b764fef0585a5cd9c746a1a907de614cfae39a34900",
+    "experiment-results-r2/runs/temporal/hdf5/h5dump/mfuzz/trial-01/final_marked_callgraph.dot": "effc71a041e4427a256981c6a75922aaf5ea7cb238a1c2cece26648fcdfd2056",
+    "experiment-results-r2/runs/temporal/hdf5/h5dump/mfuzz/trial-02/final_marked_callgraph.dot": "dda65b32ba6a907fb4b2665b115fc1e8c7e429a51d278f375c64fcf2782a1bd9",
+    "experiment-results-r2/runs/temporal/hdf5/h5dump/mfuzz/trial-03/final_marked_callgraph.dot": "86d5b46d2c9b48fdc1167acd3239f004cc03bd1f8e10698887a14b457be109b6"
+  },
+  "callback_source_evidence": [
+    {
+      "path": "benchmarks/hdf5/hdf5/src/H5VLnative.c",
+      "sha256": "a5b2d720c74d27a88bea39aad3dba4f275b2f9604b64d5496b906ca2230fc2ec",
+      "matches": [
+        {
+          "line": 119,
+          "text": "H5VL__native_file_open,     /* open         */"
+        }
+      ],
+      "scope": "Current local source corroborates callback registration/dispatch; not a historical source-lock claim"
+    },
+    {
+      "path": "benchmarks/hdf5/hdf5/src/H5VLcallback.c",
+      "sha256": "1dd2cfb6e4bc664ba9d470ecd46c3fd863df43330e6e53518e07f846823a1a93",
+      "matches": [
+        {
+          "line": 3714,
+          "text": "ret_value = (cls->file_cls.open)(name, flags, fapl_id, dxpl_id, req);"
+        }
+      ],
+      "scope": "Current local source corroborates callback registration/dispatch; not a historical source-lock claim"
+    },
+    {
+      "path": "benchmarks/hdf5/hdf5/src/H5FDsec2.c",
+      "sha256": "3dd0b15433b7c552a32f1cb17849ec96cd9d6dedd056b32861c7ee9bfd434321",
+      "matches": [
+        {
+          "line": 145,
+          "text": "H5FD__sec2_read,       /* read                 */"
+        }
+      ],
+      "scope": "Current local source corroborates callback registration/dispatch; not a historical source-lock claim"
+    },
+    {
+      "path": "benchmarks/hdf5/hdf5/src/H5FDint.c",
+      "sha256": "180dbdf6901cb4627b7bb31ade7b6a73dc193e7d8e060ac0b91878d11e0270fd",
+      "matches": [
+        {
+          "line": 267,
+          "text": "ret_value = (file->cls->read)(file, type, dxpl_id, addr + file->base_addr, size, buf);"
+        }
+      ],
+      "scope": "Current local source corroborates callback registration/dispatch; not a historical source-lock claim"
+    }
+  ],
+  "interpretation": "Zero completely uncovered regions does not mean zero uncovered functions. Repartitioning and equal region weights change the denominator. Covered callback entry functions lacking incoming static edges show why main-only pruning cannot establish infeasibility.",
+  "limits": "Reproduces analysis of retained graphs, not new execution coverage or a proof of every missing edge cause."
+}

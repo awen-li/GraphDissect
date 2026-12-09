@@ -1,0 +1,6 @@
+networkx==3.4.2
+numpy==1.23.5
+scipy==1.10.0
+scikit-learn==1.2.1
+python-igraph==0.11.8
+leidenalg==0.10.2

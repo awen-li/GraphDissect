@@ -46,4 +46,5 @@ The revision campaigns also have one directory per representative crash:
 - `Hdf5/h5dump/GD-H5D-004-tlayouto_hang`
 
 Their source campaigns, commands, stack hashes, SHA-256 values, and GDB
-results are in [`../new_bug_candidates.md`](../new_bug_candidates.md).
+results are summarized in [`../bug_report.md`](../bug_report.md) and in the
+reports stored beside each PoC.

@@ -14,11 +14,22 @@ manuscript therefore discusses 16 documented cases. The repository contains
 inputs, duplicate byte sequences with different recorded invocations, and
 representative inputs for the revision crash signatures.
 
-Of the five cases added during the revision, zero can currently be confirmed
-as previously unknown bugs. The four crash signatures are new observations in
-the revision campaigns, but the available records do not include issue-tracker
-or prior-report verification. The fifth case is an excessive-output timeout
-and is classified as resource exhaustion rather than a confirmed bug.
+The public issue-tracker check found prior reports for three of the five cases
+added during the revision. `GD-H5D-001` matches HDF5 issue [#6488](https://github.com/HDFGroup/hdf5/issues/6488),
+`GD-H5D-002` matches the N-Bit parameter-array issue [#6489](https://github.com/HDFGroup/hdf5/issues/6489),
+and `GD-H5D-003` matches the N-Bit decompression issue [#6492](https://github.com/HDFGroup/hdf5/issues/6492).
+The Git crash and the HDF5 excessive-output timeout had no matching public
+issue in the repository searches performed for this revision. They are
+candidate previously unreported cases, not confirmed novel bugs. The timeout
+is classified as resource exhaustion rather than a confirmed security bug.
+
+| Revision case | Public issue check | Classification |
+|---|---|---|
+| `GD-GIT-001` | No matching Git issue found in the checked search terms | Candidate previously unreported crash |
+| `GD-H5D-001` | HDF5 [#6488](https://github.com/HDFGroup/hdf5/issues/6488) | Previously reported crash |
+| `GD-H5D-002` | HDF5 [#6489](https://github.com/HDFGroup/hdf5/issues/6489) | Previously reported crash |
+| `GD-H5D-003` | HDF5 [#6492](https://github.com/HDFGroup/hdf5/issues/6492) | Previously reported crash |
+| `GD-H5D-004-tlayouto_hang` | No matching HDF5 issue found in the checked search terms | Candidate previously unreported timeout |
 
 The 16 documented cases are classified as follows.
 

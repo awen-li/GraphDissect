@@ -1,0 +1,7 @@
+Input: /home/assl/git/GraphDissect/PoC/Netcdf/ncdump/N2-Double_Free_01/input
+SHA-256: 53fc68a323f46a20e2969fc5cea19b7bfec73945227453c3521dc9e71dab9e29
+Command: /home/assl/git/GraphDissect/benchmarks/baseline/netcdf/ncdump/drivers/1_c/ncdump -x /home/assl/git/GraphDissect/PoC/Netcdf/ncdump/N2-Double_Free_01/input
+Working directory: /home/assl/git/GraphDissect/benchmarks/baseline/netcdf/ncdump
+
+GDB report:
+Result: NOT RUN (binary not found: /home/assl/git/GraphDissect/benchmarks/baseline/netcdf/ncdump/drivers/1_c/ncdump)

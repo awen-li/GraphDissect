@@ -1,0 +1,7 @@
+Input: /home/assl/git/GraphDissect/PoC/Binutils/readelf/BINUTILS-C3-Null_Pointer_1/input
+SHA-256: ca447518188777625746efb1b4fbe42ff7c4024b106d2760e597f484e3a7d598
+Command: /home/assl/git/GraphDissect/benchmarks/binutils/readelf/drivers/1_a/readelf -a /home/assl/git/GraphDissect/PoC/Binutils/readelf/BINUTILS-C3-Null_Pointer_1/input
+Working directory: /home/assl/git/GraphDissect/benchmarks/binutils/readelf
+
+GDB report:
+Result: NOT RUN (binary not found: /home/assl/git/GraphDissect/benchmarks/binutils/readelf/drivers/1_a/readelf)

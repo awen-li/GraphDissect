@@ -1,0 +1,36 @@
+Input: /home/assl/git/GraphDissect/PoC/Hdf5/h5repack/HDF5-C1-double_free/input
+SHA-256: 6ddb3196f2b4636f99a1fda14e98a02e664131dfacfe9b0697220b51914c4246
+Command: /home/assl/git/GraphDissect/benchmarks/hdf5/h5repack/drivers/28_z_descending/h5repack -z descending /home/assl/git/GraphDissect/PoC/Hdf5/h5repack/HDF5-C1-double_free/input /tmp/graphdissect-original-poc.DvB7CR/out.h5
+Working directory: /home/assl/git/GraphDissect/benchmarks/hdf5/h5repack
+
+GDB report:
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+free(): double free detected in tcache 2
+
+Program received signal SIGABRT, Aborted.
+__pthread_kill_implementation (no_tid=0, signo=6, threadid=140737352615872) at ./nptl/pthread_kill.c:44
+44	./nptl/pthread_kill.c: No such file or directory.
+#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=140737352615872) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (signo=6, threadid=140737352615872) at ./nptl/pthread_kill.c:78
+#2  __GI___pthread_kill (threadid=140737352615872, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+#3  0x00007ffff7c42406 in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007ffff7c287f3 in __GI_abort () at ./stdlib/abort.c:79
+#5  0x00007ffff7c89597 in __libc_message (action=action@entry=do_abort, fmt=fmt@entry=0x7ffff7ddbb90 "%s\n") at ../sysdeps/posix/libc_fatal.c:156
+#6  0x00007ffff7ca0bec in malloc_printerr (str=str@entry=0x7ffff7dde710 "free(): double free detected in tcache 2") at ./malloc/malloc.c:5666
+#7  0x00007ffff7ca2f9b in _int_free (av=0x7ffff7e1ac80 <main_arena>, p=0x55555f75c300, have_lock=0) at ./malloc/malloc.c:4473
+#8  0x00007ffff7ca5343 in __GI___libc_free (mem=mem@entry=0x55555f75c310) at ./malloc/malloc.c:3391
+#9  0x00005555557fdce7 in H5MM_xfree (mem=0x55555f75c310) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5MM.c:201
+#10 H5MM_xfree_const (mem=0x55555f75c310) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5MM.c:224
+#11 0x00005555556bfddf in H5E__clear_entries (nentries=<optimized out>, estack=<optimized out>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Eint.c:1823
+#12 H5E_clear_stack () at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Eint.c:1865
+#13 0x000055555585a36b in H5Pclose (plist_id=plist_id@entry=792633534417207320) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5P.c:1461
+#14 0x0000555555594316 in copy_objects (fnamein=fnamein@entry=0x7fffffffdb98 "/home/assl/git/GraphDissect/PoC/Hdf5/h5repack/HDF5-C1-double_free/input", fnameout=fnameout@entry=0x7fffffffdbe0 "/tmp/graphdissect-original-poc.DvB7CR/out.h5", options=options@entry=0x55555f6f1570) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5repack/h5repack_copy.c:384
+#15 0x00005555555b99bc in h5repack (infile=0x34cc5b <error: Cannot access memory at address 0x34cc5b>, outfile=0x34cc5b <error: Cannot access memory at address 0x34cc5b>, options=options@entry=0x55555f6f1570) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5repack/h5repack.c:53
+#16 0x00005555555bf1d7 in main (argc=5, argv=0x7fffffffd738) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5repack/h5repack_main.c:1037
+A debugging session is active.
+
+	Inferior 1 [process 3460187] will be killed.
+
+Quit anyway? (y or n) [answered Y; input not from terminal]
+Result: REPRODUCED recorded failure (runner status 0)

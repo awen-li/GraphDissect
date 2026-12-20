@@ -1,0 +1,81 @@
+PoC: GD-H5D-004-tlayouto_hang
+Target: HDF5 h5dump -B
+Input: /home/assl/git/GraphDissect/PoC/Hdf5/h5dump/GD-H5D-004-tlayouto_hang/input
+SHA-256: 367870ea3e47e4c195dc23d05b75c990d17c52aa53e81b265bed3e25c7440845
+Command: /home/assl/git/GraphDissect/benchmarks/hdf5/h5dump/drivers/2_B/h5dump -B /home/assl/git/GraphDissect/PoC/Hdf5/h5dump/GD-H5D-004-tlayouto_hang/input
+Timeout criterion: process remains active after 10 seconds
+
+Process after 2 seconds:
+3479254 R          00:02 /home/assl/git/GraphDissect/benchmarks/hdf5/h5dump/drivers/2_B/h5dump -B /home/assl/git/GraphDissect/PoC/Hdf5/h5dump/GD-H5D-004-tlayouto_hang/input
+Output bytes after 2 seconds: 11825152
+
+GDB report after 2 seconds:
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00005a8a7052c631 in H5T_get_class (dt=0x5a8a9b0c6bf0, internal=0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5T.c:2865
+2865	    FUNC_ENTER_NOAPI(H5T_NO_CLASS)
+
+Thread 1 (Thread 0x7317cc4d67c0 (LWP 3479254) "h5dump"):
+#0  0x00005a8a7052c631 in H5T_get_class (dt=0x5a8a9b0c6bf0, internal=0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5T.c:2865
+#1  H5Tget_class (type_id=type_id@entry=216172782113783928) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5T.c:2843
+#2  0x00005a8a701ac49a in h5tools_str_sprint (str=str@entry=0x7ffd00509710, info=info@entry=0x7ffd0050a370, container=container@entry=360287970189639681, type=type@entry=216172782113783928, vp=vp@entry=0x7317cad8df90, ctx=ctx@entry=0x7ffd00509d48) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/lib/h5tools_str.c:693
+#3  0x00005a8a701a05f5 in h5tools_dump_simple_data (stream=0x7317cc41b780 <_IO_2_1_stdout_>, info=0x5a8a712a2a20 <bbMapFb>, ctx=0x7, container=1, flags=<optimized out>, nelmts=8388608, type=1, _mem=0x7317ca1ff010) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/lib/h5tools_dump.c:300
+#4  h5tools_dump_simple_dset (stream=0x7317cc41b780 <_IO_2_1_stdout_>, info=0x5a8a712a2a20 <bbMapFb>, ctx=0x7, dset=1, p_type=1) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/lib/h5tools_dump.c:1756
+#5  h5tools_dump_dset (stream=stream@entry=0x7317cc41b780 <_IO_2_1_stdout_>, info=0x5a8a712a2a20 <bbMapFb>, info@entry=0x7ffd0050a370, ctx=0x7, ctx@entry=0x7ffd00509d48, dset=1, dset@entry=360287970189639681) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/lib/h5tools_dump.c:1948
+#6  0x00005a8a70199591 in h5tools_dump_data (stream=0x192c631, info=0x7ffd0050a370, info@entry=0x7ffd0050aa30, ctx=ctx@entry=0x7ffd0050a5d0, obj_id=obj_id@entry=360287970189639681, obj_data=obj_data@entry=1) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/lib/h5tools_dump.c:4508
+#7  0x00005a8a7016fdb7 in dump_dataset (did=1, did@entry=360287970189639681, name=name@entry=0x5a8a9b107810 "Dataset", sset=sset@entry=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5dump/h5dump_ddl.c:1087
+#8  0x00005a8a7016daf8 in dump_all_cb (group=group@entry=144115188075855875, name=name@entry=0x5a8a9b107810 "Dataset", linfo=linfo@entry=0x7ffd0050b488, op_data=op_data@entry=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5dump/h5dump_ddl.c:365
+#9  0x00005a8a7033c5c3 in H5G__iterate_cb (lnk=lnk@entry=0x7ffd0050b4e8, _udata=_udata@entry=0x7ffd0050b7b8) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Gint.c:883
+#10 0x00005a8a70348b7a in H5G__node_iterate (f=f@entry=0x5a8a9b100860, _lt_key=_lt_key@entry=0x5a8a9b104ac8, addr=1248, addr@entry=99551353522496, _rt_key=_rt_key@entry=0x5a8a9b104ad0, _udata=_udata@entry=0x7ffd0050b660) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Gnode.c:937
+#11 0x00005a8a70778139 in H5B__iterate_helper (f=0x192c631, f@entry=0x5a8a9b100860, type=type@entry=0x5a8a708d72e0 <H5B_SNODE>, addr=addr@entry=384, exp_level=exp_level@entry=-1, op=op@entry=0x5a8a70348a30 <H5G__node_iterate>, udata=0x5a8a708f1eb0 <globalCovFeedback>, udata@entry=0x7ffd0050b660) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5B.c:1148
+#12 0x00005a8a70777eb9 in H5B_iterate (f=0x5a8a9b100860, type=0x5a8a708d72e0 <H5B_SNODE>, addr=384, op=0x5a8a708f1eb0 <globalCovFeedback>, udata=0x7, udata@entry=0x7ffd0050b660) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5B.c:1187
+#13 0x00005a8a70352a27 in H5G__stab_iterate (oloc=oloc@entry=0x5a8a9b107dd8, order=order@entry=H5_ITER_INC, skip=skip@entry=0, last_lnk=last_lnk@entry=0x7ffd0050b878, op=<optimized out>, op@entry=0x5a8a7033c4d0 <H5G__iterate_cb>, op_data=0x7, op_data@entry=0x7ffd0050b7b8) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Gstab.c:504
+#14 0x00005a8a7034c9b1 in H5G__obj_iterate (grp_oloc=grp_oloc@entry=0x5a8a9b107dd8, idx_type=idx_type@entry=H5_INDEX_NAME, order=1898588704, order@entry=H5_ITER_INC, skip=1, skip@entry=0, last_lnk=0x1, last_lnk@entry=0x7ffd0050b878, op=0x5a8a708f1eb0 <globalCovFeedback>, op_data=0x7ffd0050b7b8) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Gobj.c:664
+#15 0x00005a8a7033c267 in H5G_iterate (loc=loc@entry=0x7ffd0050b8d0, group_name=group_name@entry=0x5a8a707fd2d5 ".", idx_type=1898588704, idx_type@entry=H5_INDEX_NAME, order=H5_ITER_DEC, order@entry=H5_ITER_INC, skip=1, last_lnk=0x5a8a708f1eb0 <globalCovFeedback>, last_lnk@entry=0x7ffd0050b878, lnk_op=0x7ffd0050b860, op_data=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Gint.c:938
+#16 0x00005a8a703aac80 in H5L_iterate (loc=loc@entry=0x7ffd0050b8d0, group_name=0x5a8a712a2a20 <bbMapFb> "", idx_type=H5_INDEX_CRT_ORDER, order=H5_ITER_DEC, idx_p=0x0, op=0x5a8a7016cab0 <dump_all_cb>, op_data=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Lint.c:2204
+#17 0x00005a8a70725415 in H5VL__native_link_specific (obj=obj@entry=0x5a8a9b103d20, loc_params=loc_params@entry=0x7ffd0050bb68, args=args@entry=0x7ffd0050bb90, dxpl_id=dxpl_id@entry=792633534417207304, req=req@entry=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5VLnative_link.c:364
+#18 0x00005a8a70701381 in H5VL__link_specific (obj=0x5a8a9b103d20, loc_params=0x5a8a712a2a20 <bbMapFb>, cls=0x5a8a9b0fe6d0, args=0x1, dxpl_id=1, req=0x5a8a708f1eb0 <globalCovFeedback>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5VLcallback.c:5558
+#19 H5VL_link_specific (vol_obj=<optimized out>, loc_params=0x5a8a712a2a20 <bbMapFb>, loc_params@entry=0x7ffd0050bb68, args=0x1, args@entry=0x7ffd0050bb90, dxpl_id=1, req=0x5a8a708f1eb0 <globalCovFeedback>, req@entry=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5VLcallback.c:5595
+#20 0x00005a8a703a3b0d in H5L__iterate_api_common (group_id=144115188075855873, idx_type=H5_INDEX_NAME, order=H5_ITER_INC, idx_p=<optimized out>, op=0x5a8a7016cab0 <dump_all_cb>, op_data=0x0, token_ptr=0x0, _vol_obj_ptr=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5L.c:1575
+#21 H5Literate2 (group_id=group_id@entry=144115188075855873, idx_type=H5_INDEX_NAME, order=H5_ITER_INC, idx_p=<optimized out>, idx_p@entry=0x0, op=0x5a8a7016cab0 <dump_all_cb>, op_data=op_data@entry=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5L.c:1610
+#22 0x00005a8a7016f4d6 in link_iteration (gid=144115188075855873, crt_order_flags=<optimized out>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5dump/h5dump_ddl.c:633
+#23 dump_group (gid=gid@entry=144115188075855873, name=<optimized out>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5dump/h5dump_ddl.c:914
+#24 0x00005a8a70168e9a in main (argc=3, argv=0x7ffd0050c8f8) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5dump/h5dump.c:1636
+[Inferior 1 (process 3479254) detached]
+Process after 10 seconds: still running
+Output bytes after 10 seconds: 63324160
+Result: REPRODUCED deterministic hang/timeout (GDB status 0; elapsed 10198 ms)
+
+Output prefix (first 20 lines):
+HDF5 "/home/assl/git/GraphDissect/PoC/Hdf5/h5dump/GD-H5D-004-tlayouto_hang/input" {
+SUPER_BLOCK {
+   SUPERBLOCK_VERSION 0
+   FREELIST_VERSION 0
+   SYMBOLTABLE_VERSION 0
+   OBJECTHEADER_VERSION 0
+   OFFSET_SIZE 8
+   LENGTH_SIZE 8
+   BTREE_RANK 16
+   BTREE_LEAF 4
+   ISTORE_K 32
+   FILE_SPACE_STRATEGY H5F_FSPACE_STRATEGY_FSM_AGGR
+   FREE_SPACE_PERSIST FALSE
+   FREE_SPACE_SECTION_THRESHOLD 1
+   FILE_SPACE_PAGE_SIZE 4096
+   USER_BLOCK {
+      USERBLOCK_SIZE 0
+   }
+}
+GROUP "/" {
+
+Output suffix (last 10 lines):
+      (0,15828539): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828558): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828577): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828596): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828615): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828634): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828653): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828672): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828691): 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      (0,15828710): 0, 0,

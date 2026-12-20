@@ -1,0 +1,40 @@
+PoC: GD-LUA-001-excessive-computation
+Target: Lua driver 4_e_print_1
+Input: /home/assl/git/GraphDissect/PoC/Lua/lua/GD-LUA-001-excessive-computation/input
+SHA-256: 99af4c830046d5a9cc79057d874bd540567c9c0e23f97f267b05a9e9960dc47b
+Command: /home/assl/git/GraphDissect/benchmarks/lua/lua/drivers/4_e_print_1/lua -e print(1) /home/assl/git/GraphDissect/PoC/Lua/lua/GD-LUA-001-excessive-computation/input
+Timeout criterion: process remains active after 10 seconds
+
+Process after 2 seconds:
+3429179 R          00:02 /home/assl/git/GraphDissect/benchmarks/lua/lua/drivers/4_e_print_1/lua -e print(1) /home/assl/git/GraphDissect/PoC/Lua/lua/GD-LUA-001-excessive-computation/input
+
+GDB report after 2 seconds:
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00005d248cb25b94 in luaH_getn ()
+
+Thread 1 (Thread 0x7dd64770b7c0 (LWP 3429179) "lua"):
+#0  0x00005d248cb25b94 in luaH_getn ()
+#1  0x00005d248cb3bb17 in luaV_execute ()
+#2  0x00005d248cae5c43 in luaD_callnoyield ()
+#3  0x00005d248cad5d11 in f_call ()
+#4  0x00005d248cae725c in luaD_pcall ()
+#5  0x00005d248cad5c4f in lua_pcallk ()
+#6  0x00005d248cacb49e in handle_script ()
+#7  0x00005d248caca5ac in pmain ()
+#8  0x00005d248cae547f in luaD_precall ()
+#9  0x00005d248cae5c20 in luaD_callnoyield ()
+#10 0x00005d248cad5d11 in f_call ()
+#11 0x00005d248cae725c in luaD_pcall ()
+#12 0x00005d248cad5c4f in lua_pcallk ()
+#13 0x00005d248cac9951 in main ()
+[Inferior 1 (process 3429179) detached]
+Process after 10 seconds: still running
+Output bytes: 546
+Result: REPRODUCED deterministic excessive-computation timeout (GDB status 0; elapsed 12155 ms)
+
+Classification: resource-exhaustion/excessive-computation path; not a memory-safety crash.
+Input behavior: derived from testes/big.lua and requests lim = 94^18 + 1000 loop iterations.
+Output prefix (first 10 lines):
+1
+tšššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššššesting large tables

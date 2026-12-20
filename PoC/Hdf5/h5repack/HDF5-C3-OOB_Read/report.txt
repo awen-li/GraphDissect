@@ -1,0 +1,37 @@
+Input: /home/assl/git/GraphDissect/PoC/Hdf5/h5repack/HDF5-C3-OOB_Read/input
+SHA-256: db38aeeaf736a71da491463ea576b05308d8de9ab7ca86b86e8ba0f83dd1faa7
+Command: /home/assl/git/GraphDissect/benchmarks/hdf5/h5repack/h5repack -l CHUNK=2x2 /home/assl/git/GraphDissect/PoC/Hdf5/h5repack/HDF5-C3-OOB_Read/input /tmp/graphdissect-original-poc.GbvC4f/out.h5
+Working directory: /home/assl/git/GraphDissect/benchmarks/hdf5/h5repack
+
+GDB report:
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+Warning: dataset </Deflate_float_data_be> cannot be read, deflate filter is not available
+Warning: dataset </Deflate_float_data_le> cannot be read, deflate filter is not available
+
+Program received signal SIGSEGV, Segmentation fault.
+0x0000555555b741a7 in H5Z__nbit_decompress_one_byte (data=0x7fffe7afd010 "\200U\325\001\200U\345\001", data_offset=101120, k=3, begin_i=3, end_i=0, buffer=0x55555f7f3920 ":\252\263ʫ>", j=0x7fffffffb948, buf_len=0x7fffffffb960, p=0x7fffffffb8d0, datatype_len=<optimized out>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Znbit.c:1012
+1012	    val        = buffer[*j];
+#0  0x0000555555b741a7 in H5Z__nbit_decompress_one_byte (data=0x7fffe7afd010 "\200U\325\001\200U\345\001", data_offset=101120, k=3, begin_i=3, end_i=0, buffer=0x55555f7f3920 ":\252\263ʫ>", j=0x7fffffffb948, buf_len=0x7fffffffb960, p=0x7fffffffb8d0, datatype_len=<optimized out>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Znbit.c:1012
+#1  H5Z__nbit_decompress_one_atomic (data=data@entry=0x7fffe7afd010 "\200U\325\001\200U\345\001", data_offset=data_offset@entry=101120, buffer=buffer@entry=0x55555f7f3920 ":\252\263ʫ>", j=j@entry=0x7fffffffb948, buf_len=buf_len@entry=0x7fffffffb960, p=p@entry=0x7fffffffb8d0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Znbit.c:1100
+#2  0x0000555555b71bd4 in H5Z__nbit_decompress (data=0x1f74199 <error: Cannot access memory at address 0x1f74199>, buffer=0x55555f7f3920 ":\252\263ʫ>", parms=<optimized out>, d_nelmts=<optimized out>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Znbit.c:1291
+#3  H5Z__filter_nbit (flags=flags@entry=257, cd_nelmts=cd_nelmts@entry=8, cd_values=cd_values@entry=0x55555f7e2800, nbytes=nbytes@entry=31, buf_size=0x7fffffffbb50, buf=0x7fffffffbbd8) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Znbit.c:956
+#4  0x0000555555b6df76 in H5Z_pipeline (pline=pline@entry=0x55555f76ac60, flags=flags@entry=256, filter_mask=filter_mask@entry=0x7fffffffc158, edc_read=<optimized out>, cb_struct=..., nbytes=0x7fffffffbb68, buf_size=0x7fffffffbb50, buf=0x7fffffffbbd8) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Z.c:1494
+#5  0x0000555555bd0582 in H5D__chunk_lock (io_info=<optimized out>, dset_info=dset_info@entry=0x7fffffffc3e0, udata=udata@entry=0x7fffffffc128, relax=192, prev_unfilt_chunk=188) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Dchunk.c:5408
+#6  0x0000555555bc09c7 in H5D__chunk_read (io_info=io_info@entry=0x7fffffffc260, dset_info=dset_info@entry=0x7fffffffc3e0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Dchunk.c:3277
+#7  0x00005555556908e0 in H5D__read (count=count@entry=1, dset_info=dset_info@entry=0x7fffffffc3e0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5Dio.c:398
+#8  0x0000555555b58956 in H5VL__native_dataset_read (count=count@entry=1, obj=obj@entry=0x7fffffffc800, mem_type_id=mem_type_id@entry=0x7fffffffc808, mem_space_id=mem_space_id@entry=0x7fffffffc810, file_space_id=file_space_id@entry=0x7fffffffc818, dxpl_id=dxpl_id@entry=792633534417207304, buf=0x7fffffffc820, req=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5VLnative_dataset.c:373
+#9  0x0000555555b2c5e6 in H5VL__dataset_read (count=32981401, obj=0x7fffffffc800, cls=0x55555f751fc0, mem_type_id=0x1e, mem_space_id=0x55555f7f3920, file_space_id=0x5555566d8840 <bbMapFb>, dxpl_id=792633534417207304, req=0x0, buf=<optimized out>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5VLcallback.c:2160
+#10 H5VL_dataset_read (count=32981401, count@entry=1, obj=obj@entry=0x7fffffffc800, connector=connector@entry=0x55555f751dc0, mem_type_id=0x1e, mem_type_id@entry=0x7fffffffc808, mem_space_id=0x55555f7f3920, mem_space_id@entry=0x7fffffffc810, file_space_id=0x5555566d8840 <bbMapFb>, file_space_id@entry=0x7fffffffc818, dxpl_id=792633534417207304, buf=0x7fffffffc820, req=0x0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5VLcallback.c:2207
+#11 0x0000555555671135 in H5D__read_api_common (count=1, mem_type_id=0x7fffffffc808, mem_space_id=0x7fffffffc810, file_space_id=0x7fffffffc818, dxpl_id=792633534417207304, buf=0x7fffffffc820, token_ptr=0x0, _vol_obj_ptr=0x0, dset_id=<optimized out>) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5D.c:997
+#12 H5Dread (dset_id=dset_id@entry=360287970189639700, mem_type_id=mem_type_id@entry=216172782113783966, mem_space_id=mem_space_id@entry=0, file_space_id=file_space_id@entry=0, dxpl_id=dxpl_id@entry=0, buf=buf@entry=0x55555f7d62c0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/src/H5D.c:1049
+#13 0x0000555555599269 in do_copy_objects (fidin=fidin@entry=72057594037927936, fidout=fidout@entry=72057594037927937, travt=0x55555f75a7e0, options=options@entry=0x55555f6f13a0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5repack/h5repack_copy.c:1053
+#14 0x0000555555595be7 in copy_objects (fnamein=fnamein@entry=0x7fffffffdbb3 "/home/assl/git/GraphDissect/PoC/Hdf5/h5repack/HDF5-C3-OOB_Read/input", fnameout=fnameout@entry=0x7fffffffdbf8 "/tmp/graphdissect-original-poc.GbvC4f/out.h5", options=options@entry=0x55555f6f13a0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5repack/h5repack_copy.c:326
+#15 0x00005555555b99bc in h5repack (infile=0x1f74199 <error: Cannot access memory at address 0x1f74199>, outfile=0x2 <error: Cannot access memory at address 0x2>, options=options@entry=0x55555f6f13a0) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5repack/h5repack.c:53
+#16 0x00005555555bf1d7 in main (argc=5, argv=0x7fffffffd768) at /home/assl/git/GraphDissect/benchmarks/hdf5/hdf5/tools/src/h5repack/h5repack_main.c:1037
+A debugging session is active.
+
+	Inferior 1 [process 3460081] will be killed.
+
+Quit anyway? (y or n) [answered Y; input not from terminal]
+Result: REPRODUCED recorded failure (runner status 0)

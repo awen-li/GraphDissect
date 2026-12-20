@@ -1,0 +1,14 @@
+Input: /home/assl/git/GraphDissect/PoC/Hdf5/h5repack/HDF5-C2-invalid_read/input
+SHA-256: 2ce5449d3ee103d32ee695dbfcabdb9d68996c534119f8b188dc6bb3d3da0213
+Command: /home/assl/git/GraphDissect/benchmarks/hdf5/h5repack/drivers/16_l_CONTI/h5repack -l CONTI /home/assl/git/GraphDissect/PoC/Hdf5/h5repack/HDF5-C2-invalid_read/input /tmp/graphdissect-original-poc.HzzKM0/out.h5
+Working directory: /home/assl/git/GraphDissect/benchmarks/hdf5/h5repack
+
+GDB report:
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+Warning: dataset </Deflate_float_data_be> cannot be read, deflate filter is not available
+Warning: dataset </Deflate_float_data_le> cannot be read, deflate filter is not available
+Error occurred while repacking
+[Inferior 1 (process 3460024) exited with code 01]
+No stack.
+Result: NOT CONFIRMED (runner status 0)

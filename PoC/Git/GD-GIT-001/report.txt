@@ -1,0 +1,32 @@
+PoC: GD-GIT-001
+Target: Git apply
+Input: /home/assl/git/GraphDissect/PoC/Git/GD-GIT-001/input
+SHA-256: 9b784960437a6da5ff8059fe7dd8fdfb4378daaaf69273e8b119e9d082bed0f5
+Command: /home/assl/git/GraphDissect/benchmarks/git/git/drivers/1_apply/git -c core.pager=cat -c advice.detachedHead=false -c advice.statusHints=false apply /home/assl/git/GraphDissect/PoC/Git/GD-GIT-001/input
+Working directory: /tmp/graphdissect-git-poc.gMRup3
+
+GDB report:
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Program received signal SIGSEGV, Segmentation fault.
+git_header_name (p_value=p_value@entry=1, line=<optimized out>, line@entry=0x55555f6296a0 "diff --git a/bin.da", '\272' <repeats 181 times>..., llen=<optimized out>, llen@entry=79060) at apply.c:1336
+1336				if (second[len] == '\n' && !strncmp(name, second, len))
+#0  git_header_name (p_value=p_value@entry=1, line=<optimized out>, line@entry=0x55555f6296a0 "diff --git a/bin.da", '\272' <repeats 181 times>..., llen=<optimized out>, llen@entry=79060) at apply.c:1336
+#1  0x000055555573fcf0 in parse_git_diff_header (root=root@entry=0x7fffffffd238, patch_input_file=0x55555f627320 "/home/assl/git/GraphDissect/PoC/Git/GD-GIT-001/input", linenr=linenr@entry=0x7fffffffd28c, p_value=1, line=line@entry=0x55555f6296a0 "diff --git a/bin.da", '\272' <repeats 181 times>..., len=len@entry=79060, size=79372, patch=0x55555f627360) at apply.c:1376
+#2  0x00005555557465e9 in find_header (state=0x55555f63cb6c, state@entry=0x7fffffffd1a8, line=line@entry=0x55555f6296a0 "diff --git a/bin.da", '\272' <repeats 181 times>..., size=size@entry=79372, hdrsize=hdrsize@entry=0x7fffffffd064, patch=patch@entry=0x55555f627360) at apply.c:1647
+#3  0x00005555557448de in parse_chunk (state=state@entry=0x7fffffffd1a8, buffer=0x55555f6296a0 "diff --git a/bin.da", '\272' <repeats 181 times>..., size=79372, patch=patch@entry=0x55555f627360) at apply.c:2266
+#4  0x0000555555741a29 in apply_patch (state=state@entry=0x7fffffffd1a8, fd=fd@entry=4, filename=filename@entry=0x55555f627320 "/home/assl/git/GraphDissect/PoC/Git/GD-GIT-001/input", options=options@entry=0) at apply.c:4909
+#5  0x0000555555741496 in apply_all_patches (state=state@entry=0x7fffffffd1a8, argc=argc@entry=1, argv=argv@entry=0x55555f625460, options=1438707544) at apply.c:5140
+#6  0x00005555555b3335 in cmd_apply (argc=1, argc@entry=2, argv=argv@entry=0x55555f625460, prefix=prefix@entry=0x0, repo=repo@entry=0x555556600870 <the_repo>) at builtin/apply.c:46
+#7  0x00005555555a565d in run_builtin (p=p@entry=0x555555bf33a8 <commands+72>, argc=1433679952, argc@entry=2, argv=argv@entry=0x55555f625460, repo=0x555556600870 <the_repo>) at git.c:510
+#8  0x00005555555a3bbb in handle_builtin (args=args@entry=0x7fffffffd5d0) at git.c:786
+#9  0x00005555555a4f06 in run_argv (args=args@entry=0x7fffffffd5d0) at git.c:869
+#10 0x00005555555a37eb in cmd_main (argc=<optimized out>, argc@entry=9, argv=<optimized out>, argv@entry=0x7fffffffd758) at git.c:990
+#11 0x000055555572eeb0 in main (argc=9, argv=0x7fffffffd758) at common-main.c:9
+A debugging session is active.
+
+	Inferior 1 [process 3455418] will be killed.
+
+Quit anyway? (y or n) [answered Y; input not from terminal]
+Result: REPRODUCED SIGSEGV

@@ -14,6 +14,12 @@ manuscript therefore discusses 16 documented cases. The repository contains
 inputs, duplicate byte sequences with different recorded invocations, and
 representative inputs for the revision crash signatures.
 
+Of the five cases added during the revision, zero can currently be confirmed
+as previously unknown bugs. The four crash signatures are new observations in
+the revision campaigns, but the available records do not include issue-tracker
+or prior-report verification. The fifth case is an excessive-output timeout
+and is classified as resource exhaustion rather than a confirmed bug.
+
 The 16 documented cases are classified as follows.
 
 | Category | Count | Repository location | Evidence |

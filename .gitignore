@@ -35,6 +35,7 @@ benchmarks/**/drivers/
 !benchmarks/baseline/hdf5/h5dump/drivers/**
 
 # ---------- local tooling caches ----------
+.work-tmp/
 **/__pycache__/
 **/*.py[cod]
 tools/bench_repos/
@@ -53,3 +54,30 @@ honggfuzz/**/libhfuzz.so
 # ---------- experiment outputs ----------
 experiment-results/
 experiment-inputs/
+reviewer2-artifact/
+
+# Local analysis environment, nested manuscript and generated outputs
+/.analysis-venv/
+/GraphDissect-paper/
+**/*.egg-info/
+gmon.out
+/benchmarks/**/driver_runtimes/
+/benchmarks/*/*/fuzz/
+/benchmarks/baseline/*/*/fuzz/
+
+/honggfuzz/**/*.d
+
+# Local environments and generated experiment runs
+/.venv/
+/experiment-results-*/
+/benchmarks/**/callgraph_*.dot
+/benchmarks/**/marked_callgraph.dot
+/benchmarks/**/final_marked_callgraph.dot
+/benchmarks/**/mfuzz_*.log
+/benchmarks/**/honggfuzz_profiling.txt
+/benchmarks/**/HONGGFUZZ.REPORT.TXT
+/benchmarks/**/*.fuzz
+/benchmarks/**/driver_windows.csv
+/benchmarks/**/out.*
+/benchmarks/**/ps-*.ps
+/mfuzz/comlib/*/obj/

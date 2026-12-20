@@ -1,9 +1,0 @@
-executable,profiles,unique_ids,id_profile_match,identical_argv_output_groups
-snort,9,True,True,0
-ffmpeg,19,True,True,0
-git,6,True,True,0
-pdftops,66,True,True,0
-cppcheck,48,True,True,0
-python,23,True,True,0
-upx,22,True,True,0
-h5dump,12,True,True,0

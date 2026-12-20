@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -e
+
 export ROOT="$(pwd)"
 export target="git_source"
 
@@ -23,11 +25,10 @@ ensure_configure() {
 }
 
 initialize() {
-    if [ -d "$target" ]; then
-        rm -rf "$target"
+    if [ ! -d "$target" ]; then
+        echo "[git] cloning upstream repo..."
+        git clone --depth 1 https://github.com/git/git "$target"
     fi
-    echo "[git] cloning upstream repo..."
-    git clone --depth 1 https://github.com/git/git "$target"
     ensure_configure
 }
 
@@ -52,8 +53,9 @@ wllvm_compile()
 
     # Clean previous config/build (Git does not support your FFmpeg-style out-of-tree reliably)
     make distclean >/dev/null 2>&1 || true
+    make configure
     ./configure CC="$CC" HOSTCC=clang CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS"
-    make CC="$CC" CFLAGS="$COMMON_FLAGS" -j"$(nproc)"
+    make CC="$CC" CFLAGS="$COMMON_FLAGS" NO_RUST=YesPlease NO_GETTEXT=YesPlease -j"$(nproc)"
     cd "$ROOT"
 
     # Copy from source dir (where binaries are produced)
@@ -63,15 +65,16 @@ wllvm_compile()
 
 hfuzz_compile() 
 {
-    export CC="hfuzz-clang -fsanitize-coverage=trace-pc-guard -finstrument-functions"
-    export CXX="hfuzz-clang++ -fsanitize-coverage=trace-pc-guard -finstrument-functions"
+    export CC="hfuzz-clang -fsanitize-coverage=trace-pc-guard -finstrument-functions-after-inlining"
+    export CXX="hfuzz-clang++ -fsanitize-coverage=trace-pc-guard -finstrument-functions-after-inlining"
 
     export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}
 
     cd "$target"
     make distclean >/dev/null 2>&1 || true
+    make configure
     ./configure CC="$CC" HOSTCC="hfuzz-clang"
-    make CC="$CC" -j"$(nproc)"
+    make CC="$CC" NO_RUST=YesPlease NO_GETTEXT=YesPlease -j"$(nproc)"
     cd "$ROOT"
 
     copy_executable "$target" "${executables[@]}"
@@ -98,4 +101,3 @@ fi
 
 cd "$ROOT"
 compile
-

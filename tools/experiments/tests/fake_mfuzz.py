@@ -37,6 +37,28 @@ def main() -> int:
         if new_file:
             writer.writerow(["elapsed_seconds", "cg_nodes", "cfg_edges"])
         writer.writerow([elapsed, elapsed // max(1, args.w), 2 * elapsed // max(1, args.w)])
+    windows = output_dir / "driver_windows.csv"
+    new_windows = not windows.exists()
+    window_number = ((elapsed - 1) // max(1, args.w)) + 1
+    driver_id = ((window_number - 1) % 9) + 1 if args.s == "progress" else 1
+    phase = "warmup" if args.s == "progress" and window_number <= 9 else "main"
+    with windows.open("a", newline="") as handle:
+        writer = csv.writer(handle)
+        if new_windows:
+            writer.writerow([
+                "window", "driver_id", "start_seconds", "end_seconds", "allocation_seconds",
+                "new_cg_nodes", "new_callgraph_edges", "new_cfg_edges", "total_cg_nodes",
+                "total_cfg_edges", "policy", "phase",
+            ])
+        writer.writerow([
+            window_number, driver_id, elapsed_offset, elapsed, args.t, 1, 1, 2,
+            elapsed // max(1, args.w), 2 * elapsed // max(1, args.w), args.s, phase,
+        ])
+    (output_dir / "seed_provenance.csv").write_text(
+        "origin_driver,active_driver,executions,productive_executions,new_cfg_edges,new_pcs,cross_driver\n"
+        "1,1,1,1,2,1,0\n"
+    )
+    (output_dir / "final_marked_callgraph.dot").write_text("digraph fake {}\n")
     return 0
 
 

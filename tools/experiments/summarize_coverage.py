@@ -30,10 +30,10 @@ def load_rows(path: Path) -> list[dict[str, float]]:
 
 
 def at_checkpoint(rows: list[dict[str, float]], checkpoint: int) -> dict[str, float]:
-    eligible = [row for row in rows if row["elapsed_seconds"] <= checkpoint]
-    if not eligible:
-        raise ValueError(f"no observation at or before checkpoint {checkpoint}")
-    return eligible[-1]
+    matching = [row for row in rows if row["elapsed_seconds"] == checkpoint]
+    if len(matching) != 1:
+        raise ValueError(f"expected exactly one observation at checkpoint {checkpoint}")
+    return matching[0]
 
 
 def percentile(values: list[float], probability: float) -> float:

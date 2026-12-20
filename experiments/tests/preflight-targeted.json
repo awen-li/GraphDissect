@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "trials": 1,
+  "base_seed": 20260416,
+  "segment_seconds": 15,
+  "continuous_campaigns": true,
+  "experiments": {
+    "driver_seed": {
+      "duration_seconds": 15,
+      "checkpoint_seconds": 15,
+      "analysis_checkpoints_seconds": [15],
+      "conditions": [
+        {
+          "name": "d1_n5_r01",
+          "subjects": ["snort3/snort"],
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d1__n5_r01",
+          "driver_count": 1,
+          "schedule": "fixed_round_robin",
+          "queue": "shared"
+        }
+      ]
+    },
+    "driver_portfolio": {
+      "duration_seconds": 15,
+      "checkpoint_seconds": 15,
+      "analysis_checkpoints_seconds": [15],
+      "conditions": [
+        {
+          "name": "k4_r01",
+          "subjects": ["snort3/snort"],
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/portfolio__k4_r01",
+          "driver_count": 4,
+          "schedule": "fixed_round_robin",
+          "queue": "shared"
+        }
+      ]
+    }
+  }
+}

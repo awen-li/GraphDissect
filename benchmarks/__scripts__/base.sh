@@ -80,7 +80,7 @@ function handle_executable()
 
     if [ ! -d "seeds" ]; then
 		mkdir seeds
-		[ -f "seeds.tar" ] && tar -xvf seeds.tar -C seeds
+		[ -f "seeds.tar" ] && tar --no-same-owner -xvf seeds.tar -C seeds
 	fi
 
     for exe in "${all_executables[@]}"; do
@@ -297,4 +297,3 @@ function compile ()
 
     show_driver_info "${executables[@]}"
 }
-

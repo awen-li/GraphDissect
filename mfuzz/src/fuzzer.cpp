@@ -3,6 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include <cerrno>
+#include <cstdlib>
 #include <cstring>
 #include <csignal>
 #include <unistd.h>
@@ -63,9 +64,18 @@ bool HonggfuzzBackend::initSession(std::string& err)
 {
     pid_t pid = getpid();
     session_id = std::to_string(pid);
-    session_path = "/tmp/specdrive_" + session_id;
-
     std::error_code ec;
+    const char* configured_tmp = std::getenv("GRAPHDISSECT_WORK_TMP");
+    fs::path temp_root = configured_tmp != nullptr && configured_tmp[0] != '\0'
+        ? fs::path(configured_tmp)
+        : fs::current_path() / ".work-tmp";
+    fs::create_directories(temp_root, ec);
+    if (ec) {
+        err = "failed to create temporary root: " + ec.message();
+        return false;
+    }
+    session_path = (temp_root / ("specdrive_" + session_id)).string();
+
     if (fs::exists(session_path, ec)) {
         fs::remove_all(session_path, ec);
         if (ec) {

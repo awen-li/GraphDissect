@@ -17,6 +17,11 @@
     "random_seeds": [20260416, 20260417, 20260418, 20260419, 20260420],
     "outputs": ["modularity", "community_count", "adjusted_rand_index", "normalized_mutual_information", "rq5_classification"]
   },
+  "residual_category_rule": {
+    "backbone_dominated": "fraction of regions with RC <= 0.2 is at least 0.5",
+    "substantial_residual_tail": "otherwise, fraction with RC <= 0.5 is at least 0.5 or fraction with RC <= 0.2 is at least 0.2",
+    "localized_residual_pockets": "all remaining cases"
+  },
   "statistical_unit": "executable",
   "trial_aggregation": "compute metrics per trial; never union trials before uncertainty analysis"
 }

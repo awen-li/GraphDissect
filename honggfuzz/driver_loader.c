@@ -22,6 +22,7 @@
  */
 #include <unistd.h>
 #include <fcntl.h>
+#include <inttypes.h>
 #include <sys/mman.h>
 #include <dirent.h>
 #include "driver_loader.h"
@@ -53,6 +54,30 @@ void drive_printDrivers(fuzz_driver_table_t *drv_table) {
     "priority": 1.0
 }
 */
+static bool drive_appendTokens(const char* chunk, const char** argv, int* argc) {
+    char* copy = strdup(chunk);
+    if (copy == NULL) {
+        return false;
+    }
+    char* saveptr = NULL;
+    for (char* token = strtok_r(copy, " \t\r\n", &saveptr); token != NULL;
+         token = strtok_r(NULL, " \t\r\n", &saveptr)) {
+        if (*argc >= MAX_ARGC - 1) {
+            free(copy);
+            return false;
+        }
+        argv[(*argc)++] = strdup(token);
+        if (argv[*argc - 1] == NULL) {
+            free(copy);
+            return false;
+        }
+    }
+    free(copy);
+    argv[*argc] = NULL;
+    return true;
+}
+
+
 static inline bool drive_parseArgs(struct json_object *root, driver_prof_t *prof) {
     struct json_object *args = NULL;
     if (!json_object_object_get_ex(root, "args", &args) || 
@@ -61,23 +86,46 @@ static inline bool drive_parseArgs(struct json_object *root, driver_prof_t *prof
         return false;
     }
 
-    int argc = json_object_array_length(args);
-    if (argc > MAX_ARGC - 1) argc = MAX_ARGC - 1;
-
     int actual_argc = 0;
-    for (int i = 0; i < argc; i++) {
+    const int chunks = json_object_array_length(args);
+    for (int i = 0; i < chunks; i++) {
         json_object *arg = json_object_array_get_idx(args, i);
         if (!json_object_is_type(arg, json_type_string)) {
-            LOG_F("Skipping non-string arg at index %d\n", i);
-            continue;
+            LOG_E("Non-string arg at index %d\n", i);
+            return false;
         }
-
-        prof->argv[actual_argc++] = strdup(json_object_get_string(arg));
+        if (!drive_appendTokens(json_object_get_string(arg), prof->argv, &actual_argc)) {
+            LOG_E("Too many arguments or allocation failure\n");
+            return false;
+        }
     }
 
     prof->argc = actual_argc;
     prof->argv[actual_argc] = NULL;
 
+    return true;
+}
+
+
+static inline bool drive_parseOutput(struct json_object* output, driver_prof_t* prof) {
+    int argc = 0;
+    if (json_object_is_type(output, json_type_string)) {
+        if (!drive_appendTokens(json_object_get_string(output), prof->output_argv, &argc)) {
+            return false;
+        }
+    } else if (json_object_is_type(output, json_type_array)) {
+        const int chunks = json_object_array_length(output);
+        for (int i = 0; i < chunks; ++i) {
+            struct json_object* item = json_object_array_get_idx(output, i);
+            if (!json_object_is_type(item, json_type_string) ||
+                !drive_appendTokens(json_object_get_string(item), prof->output_argv, &argc)) {
+                return false;
+            }
+        }
+    } else {
+        return false;
+    }
+    prof->output_argc = argc;
     return true;
 }
 
@@ -94,8 +142,7 @@ static inline bool drive_parseDriverProfile(const char *json_str, driver_prof_t 
         !json_object_object_get_ex(root, "args", &args) ||
         !json_object_object_get_ex(root, "seed_dir", &seed_dir) ||
         !json_object_object_get_ex(root, "priority", &priority) ||
-        !json_object_object_get_ex(root, "output", &output) ||
-        !json_object_object_get_ex(root, "phase", &phase)) {
+        !json_object_object_get_ex(root, "output", &output)) {
         json_object_put(root);
         return false;
     }
@@ -123,25 +170,33 @@ static inline bool drive_parseDriverProfile(const char *json_str, driver_prof_t 
              "drivers/%s/%s", 
              out->name, json_object_get_string(seed_dir));
 
-    /* output */
-    strncpy(out->output, json_object_get_string(output), sizeof(out->output) - 1);
-
-    /* current phase */
-    out->current_phase = json_object_get_int(phase);
-
-    if (!drive_parseArgs (root, out)) {
-        LOG_F("parse_args failed\n");
+    if (!drive_parseOutput(output, out)) {
+        json_object_put(root);
         return false;
     }
 
-    //PLOG_W ("Parsed: id=%d, name=%s, bin=%s, argv[0]=%s, output=%s, seeds=%s, priority=%.2f",
-    //        out->id, out->name, out->driver, out->argv[0], out->output, out->seed_dir, out->priority);
+    /* current phase */
+    out->current_phase = json_object_object_get_ex(root, "phase", &phase)
+        ? json_object_get_int(phase) : 0;
+
+    if (!drive_parseArgs (root, out)) {
+        LOG_F("parse_args failed\n");
+        json_object_put(root);
+        return false;
+    }
+
+    //PLOG_W ("Parsed: id=%d, name=%s, bin=%s, argv[0]=%s, seeds=%s, priority=%.2f",
+    //        out->id, out->name, out->driver, out->argv[0], out->seed_dir, out->priority);
 
     json_object_put(root);
     return true;
 }
 
 static inline bool drive_addDriver(fuzz_driver_table_t *drv_table, fuzz_driver_t *fdrv){
+    if (fdrv->drv_prof.id <= 0 || fdrv->drv_prof.id >= MAX_DRIVER) {
+        LOG_E("Driver ID %d is outside [1, %d)", fdrv->drv_prof.id, MAX_DRIVER);
+        return false;
+    }
     fuzz_driver_t *exist_drv = drv_table->driver_map[fdrv->drv_prof.id];
     if (exist_drv == NULL) {
         fuzz_driver_t *new_drv = (fuzz_driver_t*)malloc(sizeof(fuzz_driver_t));
@@ -167,8 +222,17 @@ static inline bool drive_addDriver(fuzz_driver_table_t *drv_table, fuzz_driver_t
         drv_table->driver_count += 1;
     }
     else {
-        /* only priority is allowed to revise */
+        /* Runtime messages may revise scheduling metadata while retaining the
+           immutable command/seed definition loaded from the catalog. */
         exist_drv->drv_prof.priority = fdrv->drv_prof.priority;
+        exist_drv->drv_prof.current_phase = fdrv->drv_prof.current_phase;
+        exist_drv->drv_prof.in_place_edit = fdrv->drv_prof.in_place_edit;
+        for (int i = 0; i < fdrv->drv_prof.argc; ++i) {
+            free((void*)fdrv->drv_prof.argv[i]);
+        }
+        for (int i = 0; i < fdrv->drv_prof.output_argc; ++i) {
+            free((void*)fdrv->drv_prof.output_argv[i]);
+        }
         if (exist_drv != drv_table->driver_list_head){
             /* by default, move this driver to the head */
             fuzz_driver_t *exist_drv_pre = exist_drv->pre;
@@ -229,8 +293,8 @@ bool drive_loadDriver(fuzz_driver_table_t *drv_table) {
         return false;
     }
 
-    if (drv.drv_prof.id == 0 || drv.drv_prof.id > MAX_DRIVER){
-        LOG_F("unexpeced driver ID: %d [1, %d]", drv.drv_prof.id, MAX_DRIVER);
+    if (drv.drv_prof.id <= 0 || drv.drv_prof.id >= MAX_DRIVER){
+        LOG_F("unexpected driver ID: %d [1, %d)", drv.drv_prof.id, MAX_DRIVER);
         return false;
     }
 
@@ -301,8 +365,8 @@ char** drive_getArgv (fuzz_driver_t *driver, int *argc_num) {
     argv[++argc] = "___FILE___";
 
     // output
-    if (driver->drv_prof.output[0] !=0) {
-        argv[++argc] = (char*)driver->drv_prof.output;
+    for (int i = 0; i < driver->drv_prof.output_argc && argc < (_HF_ARGS_MAX - 2); ++i) {
+        argv[++argc] = (char*)driver->drv_prof.output_argv[i];
     }
 
     //PLOG_W ("drive_getArgv:[%d]%s",argc, argv[argc]);
@@ -352,11 +416,19 @@ static inline uint64_t fnv1a_hash(const uint8_t* data, size_t size) {
 }
 
 
-static inline bool driver_isSeedExist(run_t* run, const uint8_t* data, size_t size) {
+static inline bool driver_isSeedExist(
+    run_t* run, const uint8_t* data, size_t size, uint32_t driver_id) {
     honggfuzz_t *hfuzz = run->global;
     fuzz_driver_table_t *drv_table = &hfuzz->drv_table;
 
     uint64_t hash = fnv1a_hash(data, size);
+    /* A byte-identical seed can legitimately initialize several independent
+       driver queues. Keep global deduplication for the shared queue, but scope
+       the key to the driver when each driver owns a separate queue. */
+    if (drv_table->independentQueue) {
+        hash ^= driver_id;
+        hash *= 1099511628211ULL;
+    }
     for (size_t i = 0; i < drv_table->seed_hash_count; ++i) {
         if (drv_table->seed_hashes[i] == hash) {
             return false;
@@ -381,7 +453,7 @@ void driver_addDriverSeed(run_t* run, driver_prof_t* drvPrifile, const char* see
         return;
     }
 
-    if (driver_isSeedExist(run, buf, seedSize) == false) {
+    if (driver_isSeedExist(run, buf, seedSize, (uint32_t)drvPrifile->id) == false) {
         free(buf);
         return;
     }
@@ -488,7 +560,7 @@ static inline void driver_updateDrvStat(honggfuzz_t *hfuzz, fuzz_driver_table_t 
         return;
     }
 
-    fprintf(fp, "edges:%u(+%u), crashes:%u(+%u), time:%u, exes:%u\n", 
+    fprintf(fp, "edges:%u(+%u), crashes:%u(+%u), time:%u, exes:%u\n",
             driver->total_edges,
             driver->delta_edges,
             driver->total_crashes,
@@ -496,7 +568,135 @@ static inline void driver_updateDrvStat(honggfuzz_t *hfuzz, fuzz_driver_table_t 
             driver->total_time,
             driver->total_exes);
     fclose(fp);
+    driver_saveSeedProvenance(hfuzz);
     return;
+}
+
+
+bool drive_loadDriverCatalog(fuzz_driver_table_t *drv_table) {
+    if (drv_table->dir_of_bench == NULL) {
+        return false;
+    }
+    char list_path[PATH_MAX];
+    snprintf(list_path, sizeof(list_path), "%s/drivers/driver_list.json",
+        drv_table->dir_of_bench);
+    struct json_object *catalog = json_object_from_file(list_path);
+    if (catalog == NULL) {
+        PLOG_E("Cannot parse driver catalog: %s", list_path);
+        return false;
+    }
+    struct json_object *drivers = NULL;
+    if (!json_object_object_get_ex(catalog, "drivers", &drivers) ||
+        !json_object_is_type(drivers, json_type_array)) {
+        json_object_put(catalog);
+        LOG_E("Driver catalog has no drivers array: %s", list_path);
+        return false;
+    }
+
+    const size_t count = json_object_array_length(drivers);
+    for (size_t i = 0; i < count; ++i) {
+        struct json_object *entry = json_object_array_get_idx(drivers, i);
+        const char *driver_name = NULL;
+        json_object_object_foreach(entry, key, value) {
+            (void)key;
+            driver_name = json_object_get_string(value);
+            break;
+        }
+        if (driver_name == NULL || driver_name[0] == '\0') {
+            json_object_put(catalog);
+            LOG_E("Malformed driver entry at index %zu in %s", i, list_path);
+            return false;
+        }
+        char profile_path[PATH_MAX];
+        snprintf(profile_path, sizeof(profile_path), "%s/drivers/%s/%s.json",
+            drv_table->dir_of_bench, driver_name, driver_name);
+        struct json_object *profile = json_object_from_file(profile_path);
+        if (profile == NULL) {
+            json_object_put(catalog);
+            PLOG_E("Cannot parse driver profile: %s", profile_path);
+            return false;
+        }
+        fuzz_driver_t driver;
+        memset(&driver, 0, sizeof(driver));
+        const bool parsed = drive_parseDriverProfile(
+            json_object_to_json_string_ext(profile, JSON_C_TO_STRING_PLAIN),
+            &driver.drv_prof);
+        json_object_put(profile);
+        if (!parsed || !drive_addDriver(drv_table, &driver)) {
+            json_object_put(catalog);
+            LOG_E("Cannot load driver profile: %s", profile_path);
+            return false;
+        }
+    }
+    json_object_put(catalog);
+    return drv_table->driver_count > 0;
+}
+
+
+void driver_saveSeedProvenance(void *hf) {
+    honggfuzz_t *hfuzz = (honggfuzz_t*)hf;
+    fuzz_driver_table_t *drv_table = &hfuzz->drv_table;
+    if (drv_table->seed_provenance_path[0] == '\0') {
+        return;
+    }
+
+    char temporary[MAX_PATH + 8];
+    snprintf(temporary, sizeof(temporary), "%s.tmp", drv_table->seed_provenance_path);
+    FILE *fp = fopen(temporary, "w");
+    if (!fp) {
+        PLOG_W("Failed to write seed provenance to %s", temporary);
+        return;
+    }
+    fprintf(fp, "origin_driver,active_driver,executions,productive_executions,new_cfg_edges,new_pcs,cross_driver\n");
+    for (size_t i = 0; i < drv_table->seed_provenance_count; ++i) {
+        const seed_provenance_entry_t *entry = &drv_table->seed_provenance[i];
+        fprintf(fp, "%u,%u,%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%u\n",
+            entry->origin_driver, entry->active_driver, entry->executions,
+            entry->productive_executions, entry->new_cfg_edges, entry->new_pcs,
+            entry->origin_driver != entry->active_driver ? 1U : 0U);
+    }
+    if (fclose(fp) != 0 || rename(temporary, drv_table->seed_provenance_path) != 0) {
+        PLOG_W("Failed to commit seed provenance to %s", drv_table->seed_provenance_path);
+        unlink(temporary);
+    }
+}
+
+
+void driver_recordSeedExecution(void *hf, uint32_t origin_driver,
+    uint64_t new_pcs, uint64_t new_cfg_edges) {
+    honggfuzz_t *hfuzz = (honggfuzz_t*)hf;
+    fuzz_driver_table_t *drv_table = &hfuzz->drv_table;
+    if (drv_table->active_driver == NULL) {
+        return;
+    }
+    const uint32_t active_driver = (uint32_t)drv_table->active_driver->drv_prof.id;
+    seed_provenance_entry_t *entry = NULL;
+    for (size_t i = 0; i < drv_table->seed_provenance_count; ++i) {
+        seed_provenance_entry_t *candidate = &drv_table->seed_provenance[i];
+        if (candidate->origin_driver == origin_driver &&
+            candidate->active_driver == active_driver) {
+            entry = candidate;
+            break;
+        }
+    }
+    if (entry == NULL) {
+        if (drv_table->seed_provenance_count >= MAX_DRIVER) {
+            LOG_F("Seed provenance table is full");
+        }
+        entry = &drv_table->seed_provenance[drv_table->seed_provenance_count++];
+        entry->origin_driver = origin_driver;
+        entry->active_driver = active_driver;
+    }
+    entry->executions++;
+    entry->new_cfg_edges += new_cfg_edges;
+    entry->new_pcs += new_pcs;
+    if (new_cfg_edges > 0 || new_pcs > 0) {
+        entry->productive_executions++;
+    }
+    drv_table->seed_provenance_total++;
+    if ((drv_table->seed_provenance_total % 10000U) == 0U) {
+        driver_saveSeedProvenance(hfuzz);
+    }
 }
 
 
@@ -534,6 +734,19 @@ void driver_switchDriver(run_t* run) {
     // update coverage info for the previous active driver
     driver_updateDrvStat(hfuzz, drv_table);
 
+    /* Initialize all driver corpora before the first target execution. This
+       makes fixed and randomized driver orders start from the same queue
+       contents and implements the registered Q <- union(S_d) contract. In
+       independent mode the same entries remain tagged for their own Q_d. */
+    if (!drv_table->initialSeedsLoaded) {
+        for (fuzz_driver_t *candidate = drv_table->driver_list_head;
+             candidate != NULL; candidate = candidate->next) {
+            driver_addDriverSeedDir(run, &candidate->drv_prof);
+            candidate->initialized = true;
+        }
+        drv_table->initialSeedsLoaded = true;
+    }
+
     // check whether still the same
     if (drv_table->active_driver == drv_table->driver_list_head) {
         PLOG_W("STILL focus on [%u][%s]", 
@@ -559,6 +772,12 @@ void driver_switchDriver(run_t* run) {
         }
         else {
             driver_prioritizeSeeds(run, driver->drv_prof.id);
+        }
+
+        /* A skip-factor retry belongs to the previous driver's queue. Reusing
+           it after a switch bypasses the independent-queue filter. */
+        if (drv_table->independentQueue) {
+            run->triesLeft = 0;
         }
 
         // change the display

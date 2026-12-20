@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 
 
 export ROOT=`pwd`
@@ -101,6 +102,5 @@ fi
 
 cd $ROOT
 compile
-
 
 

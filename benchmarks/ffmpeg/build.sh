@@ -77,8 +77,13 @@ wllvm_compile()
 
 hfuzz_compile() 
 {
-    export CC="hfuzz-clang -fsanitize-coverage=trace-pc-guard -finstrument-functions"
-    export CXX="hfuzz-clang++ -fsanitize-coverage=trace-pc-guard -finstrument-functions"
+    # wllvm_compile exports profiling flags for call-graph extraction.  Do not
+    # let -pg leak into this phase: Clang otherwise emits mcount calls instead
+    # of the __cyg_profile_func_* hooks required by MFuzz function coverage.
+    unset CFLAGS CXXFLAGS LDFLAGS
+
+    export CC="hfuzz-clang -fsanitize-coverage=trace-pc-guard -finstrument-functions-after-inlining"
+    export CXX="hfuzz-clang++ -fsanitize-coverage=trace-pc-guard -finstrument-functions-after-inlining"
     export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}
 
     build_dir="build-hfuzz"

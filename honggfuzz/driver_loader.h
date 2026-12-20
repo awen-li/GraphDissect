@@ -9,6 +9,7 @@
 #include <assert.h>
 #include <json-c/json.h>
 #include <unistd.h>
+#include <stdint.h>
 
 
 #define MAX_ARGC   32
@@ -27,13 +28,14 @@ typedef struct driver_prof
     int argc;
     const char *argv[MAX_ARGC];
 
-    char output[MAX_ARGC];
+    const char* output_argv[MAX_ARGC];
+    int output_argc;
 
     int current_phase;
     int in_place_edit; // 0: disable, 1: enable
 }driver_prof_t;
 
-typedef struct fuzz_driver 
+typedef struct fuzz_driver
 {
     driver_prof_t drv_prof;
 
@@ -55,6 +57,16 @@ typedef struct fuzz_driver
     struct fuzz_driver* pre;
 } fuzz_driver_t;
 
+typedef struct seed_provenance_entry
+{
+    uint32_t origin_driver;
+    uint32_t active_driver;
+    uint64_t executions;
+    uint64_t productive_executions;
+    uint64_t new_cfg_edges;
+    uint64_t new_pcs;
+} seed_provenance_entry_t;
+
 typedef struct fuzz_driver_table 
 {
     const char *dir_of_bench;
@@ -75,12 +87,21 @@ typedef struct fuzz_driver_table
     int current_phase; // 0: pilot phase, 1: dynsch phase, 2: fallback phase
     int inPlaceEdit;   // 0: disable, 1: enable
     int independentQueue; // 0: shared corpus, 1: active-driver corpus only
+    bool initialSeedsLoaded;
+    char seed_provenance_path[MAX_PATH];
+    seed_provenance_entry_t seed_provenance[MAX_DRIVER];
+    size_t seed_provenance_count;
+    uint64_t seed_provenance_total;
 } fuzz_driver_table_t;
 
 bool drive_loadDriver(fuzz_driver_table_t *drv_table);
+bool drive_loadDriverCatalog(fuzz_driver_table_t *drv_table);
 fuzz_driver_t* drive_getInitDriver(fuzz_driver_table_t *drv_table);
 
 void driver_saveGlobalStats(void *hfuzz);
+void driver_recordSeedExecution(void *hfuzz, uint32_t origin_driver,
+    uint64_t new_pcs, uint64_t new_cfg_edges);
+void driver_saveSeedProvenance(void *hfuzz);
 
 char** drive_getArgv (fuzz_driver_t *driver, int *argc_num);
 

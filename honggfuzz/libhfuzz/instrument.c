@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <inttypes.h>
 #if defined(_HF_ARCH_LINUX)
+#include <link.h>
 #include <linux/mman.h>
 #endif /* defined(_HF_ARCH_LINUX) */
 #include <pthread.h>
@@ -56,6 +57,52 @@ function coverage
 */
 func_coverage_t *g_fcov = NULL;
 FILE *g_logf = NULL;
+
+#if defined(_HF_ARCH_LINUX)
+static uintptr_t g_main_load_bias = 0;
+static uintptr_t g_main_load_start = 0;
+static uintptr_t g_main_load_end = 0;
+
+static int fcov_find_main_object(struct dl_phdr_info* info, size_t size HF_ATTR_UNUSED,
+                                 void* data HF_ATTR_UNUSED) {
+    if (info->dlpi_name != NULL && info->dlpi_name[0] != '\0') {
+        return 0;
+    }
+
+    uintptr_t start = UINTPTR_MAX;
+    uintptr_t end = 0;
+    for (ElfW(Half) i = 0; i < info->dlpi_phnum; ++i) {
+        const ElfW(Phdr)* phdr = &info->dlpi_phdr[i];
+        if (phdr->p_type != PT_LOAD) {
+            continue;
+        }
+        uintptr_t segment_start = (uintptr_t)info->dlpi_addr + phdr->p_vaddr;
+        uintptr_t segment_end = segment_start + phdr->p_memsz;
+        if (segment_start < start) {
+            start = segment_start;
+        }
+        if (segment_end > end) {
+            end = segment_end;
+        }
+    }
+
+    g_main_load_bias = (uintptr_t)info->dlpi_addr;
+    g_main_load_start = start == UINTPTR_MAX ? 0 : start;
+    g_main_load_end = end;
+    return 1;
+}
+
+static inline uintptr_t fcov_normalize_main_address(uintptr_t addr) {
+    if (g_main_load_bias != 0 && addr >= g_main_load_start && addr < g_main_load_end) {
+        return addr - g_main_load_bias;
+    }
+    return addr;
+}
+#else
+static inline uintptr_t fcov_normalize_main_address(uintptr_t addr) {
+    return addr;
+}
+#endif
 
 #if 1
 #define FCOV_LOG(...)
@@ -343,7 +390,8 @@ static inline void fcov_record(uintptr_t caller,
     func_coverage_t* fcov = g_fcov;
     if (!fcov || fcov->block_writes || !callee) return;
 
-    caller = pc_to_func_entry(caller);
+    caller = fcov_normalize_main_address(pc_to_func_entry(caller));
+    callee = fcov_normalize_main_address(callee);
     uint64_t edgeKey = fcov_make_edge_key(caller, callee);
     fcov_record_edge(fcov, edgeKey);
     fcov_record_func(fcov, callee);
@@ -371,6 +419,10 @@ static bool fcov_initFCovFeedback(void) {
                  _HF_COV_BITMAP_FD, sizeof(func_coverage_t));
         return false;
     }
+
+#if defined(_HF_ARCH_LINUX)
+    dl_iterate_phdr(fcov_find_main_object, NULL);
+#endif
 
     INIT_FCOV_LOG;
     return true;

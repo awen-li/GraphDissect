@@ -13,10 +13,12 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 TESTS = ROOT / "experiments" / "tests"
 TOOL_TESTS = ROOT / "tools" / "experiments" / "tests"
+WORK_TMP = ROOT / ".work-tmp" / "tests"
 
 
 def main() -> int:
-    output = Path(tempfile.mkdtemp(prefix="graphdissect-entry-"))
+    WORK_TMP.mkdir(parents=True, exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix="graphdissect-entry-", dir=WORK_TMP))
     common = [
         "--subjects", str(TESTS / "subjects.json"),
         "--matrix", str(TESTS / "experiments.json"),
@@ -24,7 +26,7 @@ def main() -> int:
     try:
         run = subprocess.run([
             sys.executable, str(ROOT / "tools" / "experiments" / "run_experiments.py"),
-            *common, "--output", str(output), "--workers", "1",
+            *common, "--output", str(output), "--workers", "2",
             "--mfuzz", str(TOOL_TESTS / "fake_mfuzz.py"),
         ], cwd=ROOT, check=False)
         assert run.returncode == 0, run.returncode

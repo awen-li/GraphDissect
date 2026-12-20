@@ -580,6 +580,12 @@ bool cmdlineParse(int argc, char* argv[], honggfuzz_t* hfuzz) {
     const char* mfuzz_queue_policy = getenv("MFUZZ_QUEUE_POLICY");
     hfuzz->drv_table.independentQueue =
         mfuzz_queue_policy && strcmp(mfuzz_queue_policy, "independent") == 0;
+    const char* graphdissect_run_dir = getenv("GRAPHDISSECT_RUN_DIR");
+    if (graphdissect_run_dir && graphdissect_run_dir[0] != '\0') {
+        snprintf(hfuzz->drv_table.seed_provenance_path,
+            sizeof(hfuzz->drv_table.seed_provenance_path), "%s/seed_provenance.csv",
+            graphdissect_run_dir);
+    }
     for (;;) {
         int c = getopt_long(
             argc, argv, "-?!hQvVsuUPxf:i:o:dqe:W:r:c:F:t:R:n:N:l:p:g:E:w:B:zMTSb:X:", opts, &opt_index);
@@ -862,6 +868,14 @@ bool cmdlineParse(int argc, char* argv[], honggfuzz_t* hfuzz) {
 
     hfuzz->exe.argc    = argc - optind;
     hfuzz->exe.cmdline = (const char* const*)&argv[optind];
+
+    /* Load the complete immutable catalog first so every scheduling policy
+       starts from the same set of driver definitions and initial corpora. */
+    if (hfuzz->drv_table.session_path != NULL &&
+        !drive_loadDriverCatalog(&hfuzz->drv_table)) {
+        LOG_E("Unable to load driver catalog");
+        return false;
+    }
 
     /* load active driver */
     if (drive_loadDriver(&hfuzz->drv_table)) {

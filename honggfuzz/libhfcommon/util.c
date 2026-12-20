@@ -227,7 +227,27 @@ char* util_StrDup(const char* s) {
 static __thread bool     rndThreadOnce = false;
 static __thread uint64_t rndState[4];
 
+static uint64_t util_splitMix64(uint64_t* state) {
+    uint64_t z = (*state += 0x9e3779b97f4a7c15ULL);
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31);
+}
+
 static void util_rndInitThread(void) {
+    const char* registeredSeed = getenv("HFUZZ_RANDOM_SEED");
+    if (registeredSeed != NULL && registeredSeed[0] != '\0') {
+        errno = 0;
+        char* end = NULL;
+        uint64_t seed = strtoull(registeredSeed, &end, 10);
+        if (errno == 0 && end != registeredSeed && *end == '\0') {
+            for (size_t i = 0; i < ARRAYSIZE(rndState); ++i) {
+                rndState[i] = util_splitMix64(&seed);
+            }
+            return;
+        }
+        LOG_F("Invalid HFUZZ_RANDOM_SEED value: '%s'", registeredSeed);
+    }
     __attribute__((weak)) void arc4random_buf(void* buf, size_t nbytes);
     if (arc4random_buf) {
         arc4random_buf((void*)rndState, sizeof(rndState));

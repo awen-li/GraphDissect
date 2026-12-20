@@ -69,7 +69,7 @@ hfuzz_compile() {
 
     COMMON_C_FLAGS="-g -O2 \
                     -fsanitize-coverage=trace-pc-guard \
-                    -finstrument-functions"
+                    -finstrument-functions-after-inlining"
 
     COMMON_CXX_FLAGS="${COMMON_C_FLAGS} -std=gnu++17"
 

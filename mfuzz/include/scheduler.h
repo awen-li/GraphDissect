@@ -15,8 +15,10 @@ namespace fs = std::filesystem;
 
 struct SyncStats {
     unsigned newNodes = 0;
-    unsigned newEdges = 0;
+    unsigned newCallEdges = 0;
+    uint64_t newCfgEdges = 0;
     unsigned totalNodes = 0;
+    uint64_t totalCfgEdges = 0;
 };
 
 class Scheduler
@@ -66,6 +68,7 @@ private:
     CgMarker* cgmk;
 
     DriverMng*  driverManger;
+    uint64_t lastCfgEdges = 0;
 
 private:
     bool getFAddrIdMap();

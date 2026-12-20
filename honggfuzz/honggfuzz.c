@@ -447,6 +447,12 @@ int main(int argc, char** argv) {
 
     uint8_t exitcode = mainThreadLoop(&hfuzz);
 
+    /* Persist the final partial scheduling window as well as switch-boundary
+       snapshots. Without this flush, low-throughput targets could lose all
+       seed-provenance updates since the preceding driver switch. */
+    driver_saveGlobalStats(&hfuzz);
+    driver_saveSeedProvenance(&hfuzz);
+
     /* Clean-up global buffers */
     if (hfuzz.feedback.blocklist) {
         free(hfuzz.feedback.blocklist);

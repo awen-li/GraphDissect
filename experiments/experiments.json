@@ -1,35 +1,1065 @@
 {
-  "schema_version": 1,
-  "trials": 3,
+  "analysis_pipeline": [
+    "statistics",
+    "graph_sensitivity",
+    "crash_replay"
+  ],
   "base_seed": 20260416,
-  "segment_seconds": 3600,
+  "comparisons": [
+    {
+      "candidate": {
+        "condition": "mfuzz",
+        "experiment": "temporal"
+      },
+      "checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400,
+        172800,
+        259200
+      ],
+      "name": "temporal_mfuzz_vs_single",
+      "reference": {
+        "condition": "single",
+        "experiment": "temporal"
+      }
+    },
+    {
+      "candidate": {
+        "condition": "independent",
+        "experiment": "queue"
+      },
+      "checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400
+      ],
+      "name": "queue_independent_vs_shared",
+      "reference": {
+        "condition": "mfuzz",
+        "experiment": "temporal"
+      }
+    },
+    {
+      "candidate": {
+        "condition": "random",
+        "experiment": "scheduling"
+      },
+      "checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400
+      ],
+      "name": "scheduling_random_vs_fixed",
+      "reference": {
+        "condition": "mfuzz",
+        "experiment": "temporal"
+      }
+    },
+    {
+      "candidate": {
+        "condition": "progress",
+        "experiment": "scheduling"
+      },
+      "checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400
+      ],
+      "name": "scheduling_progress_vs_fixed",
+      "reference": {
+        "condition": "mfuzz",
+        "experiment": "temporal"
+      }
+    }
+  ],
+  "continuous_campaigns": true,
+  "execution_order": [
+    "temporal",
+    "queue",
+    "scheduling",
+    "driver_seed",
+    "driver_portfolio"
+  ],
   "experiments": {
-    "temporal": {
-      "duration_seconds": 259200,
+    "driver_portfolio": {
+      "analysis_checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400
+      ],
       "checkpoint_seconds": 3600,
       "conditions": [
-        {"name": "mfuzz", "schedule": "fixed_round_robin", "queue": "shared"},
-        {"name": "single", "schedule": "single", "queue": "shared", "requires_best_driver": true}
-      ]
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/portfolio__k1_r01",
+          "driver_count": 1,
+          "name": "k1_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              1
+            ],
+            "portfolio_random_seed": 1046423756,
+            "portfolio_replicate": 1,
+            "portfolio_size": 1,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/portfolio__k4_r01",
+          "driver_count": 4,
+          "name": "k4_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              1,
+              7,
+              8,
+              9
+            ],
+            "portfolio_random_seed": 1046423756,
+            "portfolio_replicate": 1,
+            "portfolio_size": 4,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/portfolio__k9_r01",
+          "driver_count": 9,
+          "name": "k9_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "portfolio_random_seed": 1046423756,
+            "portfolio_replicate": 1,
+            "portfolio_size": 9,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/portfolio__k1_r01",
+          "driver_count": 1,
+          "name": "k1_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              51
+            ],
+            "portfolio_random_seed": 3609275923,
+            "portfolio_replicate": 1,
+            "portfolio_size": 1,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/portfolio__k32_r01",
+          "driver_count": 32,
+          "name": "k32_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              3,
+              4,
+              7,
+              8,
+              12,
+              13,
+              14,
+              15,
+              17,
+              19,
+              20,
+              21,
+              28,
+              30,
+              31,
+              32,
+              33,
+              35,
+              37,
+              38,
+              43,
+              44,
+              45,
+              49,
+              51,
+              52,
+              53,
+              55,
+              57,
+              58,
+              60,
+              65
+            ],
+            "portfolio_random_seed": 3609275923,
+            "portfolio_replicate": 1,
+            "portfolio_size": 32,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/portfolio__k66_r01",
+          "driver_count": 66,
+          "name": "k66_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66
+            ],
+            "portfolio_random_seed": 3609275923,
+            "portfolio_replicate": 1,
+            "portfolio_size": 66,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/portfolio__k1_r01",
+          "driver_count": 1,
+          "name": "k1_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              21
+            ],
+            "portfolio_random_seed": 4179727996,
+            "portfolio_replicate": 1,
+            "portfolio_size": 1,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/portfolio__k8_r01",
+          "driver_count": 8,
+          "name": "k8_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              5,
+              6,
+              7,
+              11,
+              16,
+              18,
+              19,
+              21
+            ],
+            "portfolio_random_seed": 4179727996,
+            "portfolio_replicate": 1,
+            "portfolio_size": 8,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/portfolio__k22_r01",
+          "driver_count": 22,
+          "name": "k22_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "driver_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22
+            ],
+            "portfolio_random_seed": 4179727996,
+            "portfolio_replicate": 1,
+            "portfolio_size": 22,
+            "study": "driver_portfolio"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        }
+      ],
+      "duration_seconds": 86400
+    },
+    "driver_seed": {
+      "analysis_checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400
+      ],
+      "checkpoint_seconds": 3600,
+      "conditions": [
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d1__n5_r01",
+          "driver_count": 1,
+          "name": "d1_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d1__n10_r01",
+          "driver_count": 1,
+          "name": "d1_n10_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 10,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d1__n20_r01",
+          "driver_count": 1,
+          "name": "d1_n20_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 20,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d2__n5_r01",
+          "driver_count": 1,
+          "name": "d2_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 2,
+            "driver_ids": [
+              2
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d2__n10_r01",
+          "driver_count": 1,
+          "name": "d2_n10_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 10,
+            "driver_id": 2,
+            "driver_ids": [
+              2
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d2__n20_r01",
+          "driver_count": 1,
+          "name": "d2_n20_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 20,
+            "driver_id": 2,
+            "driver_ids": [
+              2
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d3__n5_r01",
+          "driver_count": 1,
+          "name": "d3_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 3,
+            "driver_ids": [
+              3
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d3__n10_r01",
+          "driver_count": 1,
+          "name": "d3_n10_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 10,
+            "driver_id": 3,
+            "driver_ids": [
+              3
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/snort3__snort/variants/d3__n20_r01",
+          "driver_count": 1,
+          "name": "d3_n20_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 1364695437,
+            "corpus_replicate": 1,
+            "corpus_size": 20,
+            "driver_id": 3,
+            "driver_ids": [
+              3
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "snort3/snort"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d1__n3_r01",
+          "driver_count": 1,
+          "name": "d1_n3_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 3,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d1__n5_r01",
+          "driver_count": 1,
+          "name": "d1_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d1__n10_r01",
+          "driver_count": 1,
+          "name": "d1_n10_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 10,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d2__n3_r01",
+          "driver_count": 1,
+          "name": "d2_n3_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 3,
+            "driver_id": 2,
+            "driver_ids": [
+              2
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d2__n5_r01",
+          "driver_count": 1,
+          "name": "d2_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 2,
+            "driver_ids": [
+              2
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d2__n10_r01",
+          "driver_count": 1,
+          "name": "d2_n10_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 10,
+            "driver_id": 2,
+            "driver_ids": [
+              2
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d10__n3_r01",
+          "driver_count": 1,
+          "name": "d10_n3_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 3,
+            "driver_id": 10,
+            "driver_ids": [
+              10
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d10__n5_r01",
+          "driver_count": 1,
+          "name": "d10_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 10,
+            "driver_ids": [
+              10
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/xpdf__pdftops/variants/d10__n10_r01",
+          "driver_count": 1,
+          "name": "d10_n10_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 3700247903,
+            "corpus_replicate": 1,
+            "corpus_size": 10,
+            "driver_id": 10,
+            "driver_ids": [
+              10
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "xpdf/pdftops"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d1__n3_r01",
+          "driver_count": 1,
+          "name": "d1_n3_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 3,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d1__n5_r01",
+          "driver_count": 1,
+          "name": "d1_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d1__n9_r01",
+          "driver_count": 1,
+          "name": "d1_n9_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 9,
+            "driver_id": 1,
+            "driver_ids": [
+              1
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d3__n3_r01",
+          "driver_count": 1,
+          "name": "d3_n3_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 3,
+            "driver_id": 3,
+            "driver_ids": [
+              3
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d3__n5_r01",
+          "driver_count": 1,
+          "name": "d3_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 3,
+            "driver_ids": [
+              3
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d3__n9_r01",
+          "driver_count": 1,
+          "name": "d3_n9_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 9,
+            "driver_id": 3,
+            "driver_ids": [
+              3
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d4__n3_r01",
+          "driver_count": 1,
+          "name": "d4_n3_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 3,
+            "driver_id": 4,
+            "driver_ids": [
+              4
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d4__n5_r01",
+          "driver_count": 1,
+          "name": "d4_n5_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 5,
+            "driver_id": 4,
+            "driver_ids": [
+              4
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        },
+        {
+          "benchmark_path": "experiment-inputs/sensitivity-r2-targeted/upx__upx/variants/d4__n9_r01",
+          "driver_count": 1,
+          "name": "d4_n9_r01",
+          "queue": "shared",
+          "schedule": "fixed_round_robin",
+          "sensitivity": {
+            "corpus": "resampled",
+            "corpus_random_seed": 2461986554,
+            "corpus_replicate": 1,
+            "corpus_size": 9,
+            "driver_id": 4,
+            "driver_ids": [
+              4
+            ],
+            "study": "driver_seed"
+          },
+          "subjects": [
+            "upx/upx"
+          ]
+        }
+      ],
+      "duration_seconds": 86400
     },
     "queue": {
-      "duration_seconds": 86400,
+      "analysis_checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400
+      ],
       "checkpoint_seconds": 3600,
       "conditions": [
-        {"name": "shared", "schedule": "fixed_round_robin", "queue": "shared"},
-        {"name": "independent", "schedule": "fixed_round_robin", "queue": "independent"}
-      ]
+        {
+          "name": "independent",
+          "queue": "independent",
+          "schedule": "fixed_round_robin"
+        }
+      ],
+      "duration_seconds": 86400,
+      "paired_seed_group": "core_policy"
     },
     "scheduling": {
-      "duration_seconds": 86400,
+      "analysis_checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400
+      ],
       "checkpoint_seconds": 3600,
-      "window_seconds": 900,
-      "window_sensitivity_seconds": [300, 900, 1800],
       "conditions": [
-        {"name": "fixed", "schedule": "fixed_round_robin", "queue": "shared"},
-        {"name": "random", "schedule": "random_round", "queue": "shared"},
-        {"name": "progress", "schedule": "coverage_progress", "queue": "shared"}
-      ]
+        {
+          "name": "random",
+          "queue": "shared",
+          "schedule": "random_round",
+          "window_seconds": 900
+        },
+        {
+          "name": "progress",
+          "queue": "shared",
+          "schedule": "coverage_progress",
+          "window_seconds": 900
+        }
+      ],
+      "duration_seconds": 86400,
+      "paired_seed_group": "core_policy",
+      "window_seconds": 900
+    },
+    "temporal": {
+      "analysis_checkpoints_seconds": [
+        21600,
+        43200,
+        64800,
+        86400,
+        172800,
+        259200
+      ],
+      "checkpoint_seconds": 3600,
+      "conditions": [
+        {
+          "name": "mfuzz",
+          "queue": "shared",
+          "schedule": "fixed_round_robin"
+        },
+        {
+          "name": "single",
+          "queue": "shared",
+          "requires_best_driver": true,
+          "schedule": "single"
+        }
+      ],
+      "duration_seconds": 259200,
+      "paired_seed_group": "core_policy"
     }
-  }
+  },
+  "graph_analysis_experiments": [
+    "temporal"
+  ],
+  "protocol_id": "tosem-r2-targeted-review",
+  "protocol_lock": "experiments/protocol-lock.json",
+  "schema_version": 3,
+  "segment_seconds": 3600,
+  "trials": 3
 }

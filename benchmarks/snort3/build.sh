@@ -49,8 +49,8 @@ wllvm_compile() {
 }
 
 hfuzz_compile() {
-    export CC="hfuzz-clang -fsanitize-coverage=trace-pc-guard -finstrument-functions"
-    export CXX="hfuzz-clang++ -fsanitize-coverage=trace-pc-guard -finstrument-functions"
+    export CC="hfuzz-clang -fsanitize-coverage=trace-pc-guard -finstrument-functions-after-inlining"
+    export CXX="hfuzz-clang++ -fsanitize-coverage=trace-pc-guard -finstrument-functions-after-inlining"
 
     build_dir="build-hfuzz"
     rm -rf "$build_dir" && mkdir -p "$build_dir"
@@ -89,4 +89,3 @@ fi
 
 cd "$ROOT"
 compile
-

@@ -22,6 +22,7 @@ int main(int argc, char** argv)
     unsigned random_seed = 1;
 
     std::signal(SIGINT, on_sigint);
+    std::signal(SIGTERM, on_sigint);
 
     int opt;
     while ((opt = getopt(argc, argv, "b:t:s:q:w:r:h")) != -1) {
@@ -53,8 +54,9 @@ int main(int argc, char** argv)
     }
 
     MFuzz mfuzz(bench_path, "honggfuzz", schedule, queue_policy, window_seconds, random_seed);
+    std::atomic<bool> succeeded{false};
     std::thread worker([&]() {
-        mfuzz.start_fuzzer(time_budget);
+        succeeded.store(mfuzz.start_fuzzer(time_budget), std::memory_order_relaxed);
         g_done.store(true, std::memory_order_relaxed);
     });
 
@@ -63,7 +65,9 @@ int main(int argc, char** argv)
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
     }
 
-    mfuzz.stop_fuzzer();
+    if (g_stop.load(std::memory_order_relaxed)) {
+        mfuzz.request_stop();
+    }
     worker.join();
-    return 0;
+    return succeeded.load(std::memory_order_relaxed) ? 0 : 1;
 }

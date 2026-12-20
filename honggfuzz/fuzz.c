@@ -217,6 +217,11 @@ static void fuzz_perfFeedback(run_t* run) {
 
     rmb();
 
+    /* Preserve the seed's original driver across mutations and attribute the
+       execution to the currently active driver. This supports the queue-policy
+       ablation without writing one row per execution. */
+    driver_recordSeedExecution(run->global, run->dynfile->driver_id, softNewPC, softNewEdge);
+
     int64_t diff0 = (int64_t)run->global->feedback.hwCnts.cpuInstrCnt - run->hwCnts.cpuInstrCnt;
     int64_t diff1 = (int64_t)run->global->feedback.hwCnts.cpuBranchCnt - run->hwCnts.cpuBranchCnt;
 

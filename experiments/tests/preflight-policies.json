@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "protocol_id": "real-policy-preflight",
+  "trials": 1,
+  "base_seed": 20260416,
+  "segment_seconds": 15,
+  "continuous_campaigns": true,
+  "experiments": {
+    "policies": {
+      "duration_seconds": 15,
+      "checkpoint_seconds": 15,
+      "analysis_checkpoints_seconds": [15],
+      "window_seconds": 1,
+      "conditions": [
+        {"name": "fixed_shared", "schedule": "fixed_round_robin", "queue": "shared"},
+        {"name": "fixed_independent", "schedule": "fixed_round_robin", "queue": "independent"},
+        {"name": "random_shared", "schedule": "random_round", "queue": "shared"},
+        {"name": "progress_shared", "schedule": "coverage_progress", "queue": "shared"}
+      ]
+    }
+  }
+}

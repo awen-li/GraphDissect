@@ -58,7 +58,7 @@ hfuzz_compile() {
     export CXX="hfuzz-clang++"
 
     COMMON_FLAGS="-fsanitize-coverage=trace-pc-guard \
-                  -finstrument-functions"
+                  -finstrument-functions-after-inlining"
 
     export CFLAGS="$COMMON_FLAGS"
     export CXXFLAGS="$COMMON_FLAGS"

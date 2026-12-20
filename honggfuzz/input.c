@@ -539,7 +539,8 @@ bool input_prepareDynamicInput(run_t* run, bool needs_mangle) {
         LOG_F("The dynamic file corpus is empty. This shouldn't happen");
     }
 
-    size_t independentScans = 0;
+    dynfile_t* independentScanStart = NULL;
+    bool independentFoundActive = false;
     for (;;) {
         MX_SCOPED_RWLOCK_WRITE(&run->global->mutex.dynfileq);
 
@@ -556,14 +557,25 @@ bool input_prepareDynamicInput(run_t* run, bool needs_mangle) {
         run->global->io.dynfileqCurrent = TAILQ_NEXT(run->global->io.dynfileqCurrent, pointers);
 
         if (run->global->drv_table.independentQueue &&
-            run->global->drv_table.active_driver != NULL &&
-            run->current->driver_id !=
-                (uint32_t)run->global->drv_table.active_driver->drv_prof.id) {
-            if (++independentScans >= ATOMIC_GET(run->global->io.dynfileqCnt)) {
-                LOG_F("Independent queue has no input for active driver %d",
-                    run->global->drv_table.active_driver->drv_prof.id);
+            run->global->drv_table.active_driver != NULL) {
+            if (independentScanStart == NULL) {
+                independentScanStart = run->current;
+            } else if (run->current == independentScanStart) {
+                if (!independentFoundActive) {
+                    LOG_F("Independent queue has no input for active driver %d",
+                        run->global->drv_table.active_driver->drv_prof.id);
+                }
+                /* Matching entries existed but their skip factors rejected a
+                   complete pass. Start another pass instead of misreporting an
+                   empty queue. */
+                independentFoundActive = false;
             }
-            continue;
+
+            if (run->current->driver_id !=
+                (uint32_t)run->global->drv_table.active_driver->drv_prof.id) {
+                continue;
+            }
+            independentFoundActive = true;
         }
 
         /* Do not count skip_factor on unmeasured (imported) inputs */
@@ -596,12 +608,24 @@ bool input_prepareDynamicInput(run_t* run, bool needs_mangle) {
     snprintf(run->dynfile->path, sizeof(run->dynfile->path), "%s", run->current->path);
     memcpy(run->dynfile->data, run->current->data, run->current->size);
 
-    /* Run unmangled imported input to measure coverage. It would be added
-       to dynamic queue again in case of profit.
-    */
+    /* Run an imported input unmangled to measure coverage. Independent queues
+       must retain their initial seeds even when a seed adds no global coverage;
+       otherwise a later driver switch can leave the active queue empty. */
     if (run->current->imported) {
-        TAILQ_REMOVE(&run->global->io.dynfileq, run->current, pointers);
-        ATOMIC_POST_DEC(run->global->io.newUnitsAdded);
+        if (run->global->drv_table.independentQueue &&
+            run->global->drv_table.active_driver != NULL &&
+            run->current->driver_id ==
+                (uint32_t)run->global->drv_table.active_driver->drv_prof.id) {
+            run->current->imported = false;
+            run->dynfile->imported = false;
+        } else {
+            TAILQ_REMOVE(&run->global->io.dynfileq, run->current, pointers);
+            /* Driver-injected seeds were not counted as newly discovered
+               units. Decrementing newUnitsAdded here underflowed the unsigned
+               counter and produced values near UINT64_MAX in every summary.
+               The queue length is the counter that actually changes. */
+            ATOMIC_POST_DEC(run->global->io.dynfileqCnt);
+        }
         run->triesLeft = 0;
         return true;
     }

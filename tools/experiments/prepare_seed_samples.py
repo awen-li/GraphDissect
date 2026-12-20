@@ -27,6 +27,14 @@ def main() -> int:
     parser.add_argument("--replicates", type=int, default=3)
     parser.add_argument("--base-seed", type=int, default=20260416)
     args = parser.parse_args()
+    if args.replicates < 1:
+        raise SystemExit("--replicates must be at least 1")
+    if args.output.exists():
+        raise SystemExit(f"refusing to modify existing immutable sample directory: {args.output}")
+    source = args.source.resolve()
+    output = args.output.resolve()
+    if output == source or source in output.parents:
+        raise SystemExit("--output must not be inside --source")
     files = sorted(path for path in args.source.rglob("*") if path.is_file())
     if not files:
         raise SystemExit(f"no seed files found under {args.source}")

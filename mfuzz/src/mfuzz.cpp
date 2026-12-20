@@ -1,5 +1,6 @@
 #include "mfuzz.h"
 #include <algorithm>
+#include <cerrno>
 
 
 // Utility: check if a process matching name exists (like pgrep -f)
@@ -9,20 +10,22 @@ inline bool process_exists(const std::string& name = "honggfuzz")
     return std::system(cmd.c_str()) == 0;
 }
 
-void MFuzz::start_fuzzer(double max_time_budget)
+bool MFuzz::start_fuzzer(double max_time_budget)
 {
     setenv("MFUZZ_QUEUE_POLICY", queue_policy.c_str(), 1);
+    const std::string fuzzer_seed = std::to_string(random_seed);
+    setenv("HFUZZ_RANDOM_SEED", fuzzer_seed.c_str(), 1);
     // Change directory to benchmark
     fs::path absPath = fs::absolute(bench_path);
     if (!fs::exists(absPath) || !fs::is_directory(absPath)) {
         std::cerr << "[MFuzz] Benchmark path does not exist or is not a directory: "
                   << absPath << "\n";
-        return;
+        return false;
     }
 
     if (chdir(absPath.c_str()) != 0) {
         std::perror("[MFuzz] chdir failed");
-        return;
+        return false;
     }
 
     // Init scheduler and set default driver
@@ -30,9 +33,13 @@ void MFuzz::start_fuzzer(double max_time_budget)
     auto configured_drivers = scheduler->getAllDrvIds();
     if (configured_drivers.empty()) {
         std::cerr << "[MFuzz] No configured drivers\n";
-        return;
+        return false;
     }
-    unsigned default_driver = configured_drivers.front();
+    if (schedule_policy == "random") {
+        std::shuffle(configured_drivers.begin(), configured_drivers.end(), random_engine);
+    }
+    scheduled_drivers = configured_drivers;
+    unsigned default_driver = scheduled_drivers.front();
     scheduler->setActiveDriver(default_driver, true);
 
     // Fuzz in/out directories
@@ -90,14 +97,14 @@ void MFuzz::start_fuzzer(double max_time_budget)
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
         }
         std::cout << "[FP_DEBUG] honggfuzz has been setup....\n";
-        return;
+        return true;
     } 
     else {
         // Fork+exec to start fuzzer
         pid_t pid = fork();
         if (pid == -1) {
             std::perror("[MFuzz] fork failed");
-            return;
+            return false;
         }
 
         if (pid == 0) {
@@ -123,15 +130,65 @@ void MFuzz::start_fuzzer(double max_time_budget)
             std::cout << "[MFuzz] [session - " << session_id
                     << "] fuzzer started for fuzzing on "
                     << bench_path << "\n";
-            run_schedule_policy(max_time_budget);
+            const double elapsed = run_schedule_policy(max_time_budget);
+            return !child_failed && elapsed >= max_time_budget;
         }
     }
+
+    return false;
+}
+
+void MFuzz::request_stop()
+{
+    stopped.store(true, std::memory_order_relaxed);
+    wait_condition.notify_all();
+}
+
+bool MFuzz::wait_for_window(unsigned seconds)
+{
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(seconds);
+    while (!stopped.load(std::memory_order_relaxed)) {
+        std::unique_lock<std::mutex> lock(wait_mutex);
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= deadline) {
+            return true;
+        }
+        const auto next_check = std::min(deadline, now + std::chrono::seconds(1));
+        wait_condition.wait_until(lock, next_check, [this]() {
+            return stopped.load(std::memory_order_relaxed);
+        });
+        lock.unlock();
+
+        if (stopped.load(std::memory_order_relaxed)) {
+            return false;
+        }
+        if (fuzzer_pid > 0) {
+            int status = 0;
+            const pid_t result = waitpid(fuzzer_pid, &status, WNOHANG);
+            if (result == fuzzer_pid) {
+                std::cerr << "[MFuzz] honggfuzz exited before the campaign deadline"
+                          << " (status=" << status << ")\n";
+                fuzzer_pid = -1;
+                child_failed = true;
+                request_stop();
+                return false;
+            }
+            if (result == -1 && errno != EINTR) {
+                std::perror("[MFuzz] waitpid failed");
+                fuzzer_pid = -1;
+                child_failed = true;
+                request_stop();
+                return false;
+            }
+        }
+    }
+    return false;
 }
 
 double MFuzz::run_schedule_policy(double max_time_budget)
 {
     if (!scheduler) return 0.0;
-    auto drivers = scheduler->getAllDrvIds();
+    auto drivers = scheduled_drivers.empty() ? scheduler->getAllDrvIds() : scheduled_drivers;
     if (drivers.empty()) return 0.0;
 
     unsigned window = window_seconds;
@@ -141,22 +198,31 @@ double MFuzz::run_schedule_policy(double max_time_budget)
     }
 
     size_t index = 0;
+    size_t progress_warmup_remaining =
+        schedule_policy == "progress" ? drivers.size() : 0;
     double elapsed = 0.0;
-    while (!stopped && elapsed < max_time_budget) {
+    while (!stopped.load(std::memory_order_relaxed) && elapsed < max_time_budget) {
         unsigned slice = static_cast<unsigned>(std::min<double>(window, max_time_budget - elapsed));
         if (slice == 0) break;
-        std::this_thread::sleep_for(std::chrono::seconds(slice));
+        unsigned window_start = static_cast<unsigned>(elapsed);
+        if (!wait_for_window(slice)) break;
         elapsed += slice;
-        if (stopped) break;
+        if (stopped.load(std::memory_order_relaxed)) break;
 
         unsigned current = drivers[index];
         unsigned next = current;
         SyncStats stats;
+        std::string phase = "main";
 
         if (schedule_policy == "progress") {
             /* Synchronize the outgoing driver's contribution first. */
             stats = scheduler->setActiveDriver(current);
-            if (stats.newEdges == 0) {
+            if (progress_warmup_remaining > 0) {
+                phase = "warmup";
+                progress_warmup_remaining--;
+                index = (index + 1) % drivers.size();
+                next = drivers[index];
+            } else if (stats.newCfgEdges == 0) {
                 index = (index + 1) % drivers.size();
                 next = drivers[index];
             }
@@ -170,10 +236,14 @@ double MFuzz::run_schedule_policy(double max_time_budget)
 
         if (schedule_policy != "progress" || next != current) {
             double start = UTIL::getCurrentTimeSec();
-            stats = scheduler->setActiveDriver(next);
+            SyncStats switched = scheduler->setActiveDriver(next);
+            if (schedule_policy != "progress") {
+                stats = switched;
+            }
             logDriverSwitchCost(UTIL::getCurrentTimeSec() - start);
         }
 
+        logDriverWindow(current, window_start, static_cast<unsigned>(elapsed), stats, phase);
         std::set<unsigned> covered = scheduler->getCoveredFuncs();
         logCoverage(covered);
     }
@@ -184,8 +254,10 @@ double MFuzz::run_schedule_policy(double max_time_budget)
 
 void MFuzz::stop_fuzzer() 
 {
-    stopped = true;
-    scheduler->dump();
+    request_stop();
+    if (scheduler) {
+        scheduler->dump();
+    }
 
     if (fuzzer_pid > 0) {
         // Send SIGINT and wait
@@ -217,8 +289,8 @@ double MFuzz::fuzz_one_unit(const std::vector<unsigned>& driver_list, double tim
     }
 
     unsigned interval = 0;
-    while (!stopped && escape < time_budget) {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+    while (!stopped.load(std::memory_order_relaxed) && escape < time_budget) {
+        if (!wait_for_window(1)) break;
           
         interval++;
         if (interval < switch_interval) {
@@ -271,7 +343,7 @@ double MFuzz::fuzz_by_average(double max_time_budget, unsigned fuzzing_units)
                     << "/" << fuzzing_units << " ...\n";
         
         escape += fuzz_one_unit(driver_list,time_budget_per_unit);
-        if (escape >= max_time_budget || stopped) {
+        if (escape >= max_time_budget || stopped.load(std::memory_order_relaxed)) {
             break;
         }
     }
@@ -279,7 +351,7 @@ double MFuzz::fuzz_by_average(double max_time_budget, unsigned fuzzing_units)
     return escape;
 }
 
-void MFuzz::run_schedule_average(double max_time_budget) 
+void MFuzz::run_schedule_average(double max_time_budget)
 {
     if (fuzz_by_average(max_time_budget) == 0.0) {
         return;

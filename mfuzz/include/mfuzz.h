@@ -1,10 +1,13 @@
 #include <chrono>
+#include <atomic>
+#include <condition_variable>
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <utility>
@@ -26,10 +29,14 @@ public:
           unsigned window_seconds = 0, unsigned random_seed = 1)
         : bench_path(bench),
           fuzzer(fuzzer),
+          fuzzer_pid(-1),
+          active_driver(0),
           stopped(false),
+          child_failed(false),
           schedule_policy(std::move(schedule)),
           queue_policy(std::move(queue_policy)),
           window_seconds(window_seconds),
+          random_seed(random_seed),
           random_engine(random_seed)
     {
         bench_path = UTIL::abs_path(bench_path);
@@ -42,6 +49,14 @@ public:
 
         mfuzz_drv_switch_logfile = bench_path + "/mfuzz_drv_switch_cost.log";
         fs::remove(mfuzz_drv_switch_logfile, ec);
+
+        const char* run_dir = std::getenv("GRAPHDISSECT_RUN_DIR");
+        if (run_dir != nullptr && run_dir[0] != '\0') {
+            driver_windows_logfile = (fs::path(run_dir) / "driver_windows.csv").string();
+        } else {
+            driver_windows_logfile = bench_path + "/driver_windows.csv";
+        }
+        fs::remove(driver_windows_logfile, ec);
     }
 
     ~MFuzz() 
@@ -49,7 +64,8 @@ public:
         
     }
 
-    void start_fuzzer(double max_time_budget = 24 * 3600);
+    bool start_fuzzer(double max_time_budget = 24 * 3600);
+    void request_stop();
     void stop_fuzzer();
 
 private:
@@ -59,10 +75,15 @@ private:
     void run_schedule_average(double max_time_budget);
     double run_schedule_policy(double max_time_budget);
 
-    inline void init_session() 
+    inline void init_session()
     {
         session_id = std::to_string(static_cast<long long>(getpid()));
-        session_path = fs::path("/tmp") / ("hfuzz_" + session_id);
+        const char* configured_tmp = std::getenv("GRAPHDISSECT_WORK_TMP");
+        fs::path temp_root = configured_tmp != nullptr && configured_tmp[0] != '\0'
+            ? fs::path(configured_tmp)
+            : fs::current_path() / ".work-tmp";
+        fs::create_directories(temp_root);
+        session_path = temp_root / ("hfuzz_" + session_id);
 
         if (fs::exists(session_path)) {
             std::error_code ec;
@@ -104,15 +125,24 @@ private:
     std::string   session_id;
     fs::path      session_path;
 
-    bool stopped;
+    std::atomic<bool> stopped;
+    bool child_failed;
+    std::mutex wait_mutex;
+    std::condition_variable wait_condition;
     std::string mfuzz_logfile;
 
     std::string mfuzz_drv_switch_logfile;
+    std::string driver_windows_logfile;
     unsigned drv_switch_count = 0;
+    unsigned driver_window_count = 0;
     std::string schedule_policy;
     std::string queue_policy;
     unsigned window_seconds = 0;
+    unsigned random_seed = 1;
     std::mt19937 random_engine;
+    std::vector<unsigned> scheduled_drivers;
+
+    bool wait_for_window(unsigned seconds);
 
 private:
     inline void logCoverage(const std::set<unsigned>& covered_funcs)
@@ -141,5 +171,27 @@ private:
         }
 
         ofs << drv_switch_count << ":" << drv_switch_cost << "\n";
+    }
+
+    inline void logDriverWindow(unsigned driver_id, unsigned start_seconds,
+                                unsigned end_seconds, const SyncStats& stats,
+                                const std::string& phase)
+    {
+        const bool new_file = !fs::exists(driver_windows_logfile);
+        std::ofstream ofs(driver_windows_logfile, std::ios::out | std::ios::app);
+        if (!ofs.is_open()) {
+            return;
+        }
+        if (new_file) {
+            ofs << "window,driver_id,start_seconds,end_seconds,allocation_seconds,"
+                   "new_cg_nodes,new_callgraph_edges,new_cfg_edges,total_cg_nodes,"
+                   "total_cfg_edges,policy,phase\n";
+        }
+        driver_window_count++;
+        ofs << driver_window_count << "," << driver_id << "," << start_seconds
+            << "," << end_seconds << "," << (end_seconds - start_seconds)
+            << "," << stats.newNodes << "," << stats.newCallEdges << ","
+            << stats.newCfgEdges << "," << stats.totalNodes << ","
+            << stats.totalCfgEdges << "," << schedule_policy << "," << phase << "\n";
     }
 };

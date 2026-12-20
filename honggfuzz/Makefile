@@ -21,12 +21,13 @@
 #
 
 # Common for all architectures
+.DEFAULT_GOAL := all
 CC ?= gcc
 LD = $(CC)
 BIN := honggfuzz
 HFUZZ_CC_BIN := hfuzz_cc/hfuzz-cc
 HFUZZ_CC_SRCS := hfuzz_cc/hfuzz-cc.c
-COMMON_CFLAGS := -std=c11 -I/usr/local/include -D_GNU_SOURCE -Wall -Wextra -Werror -Wno-format-truncation -Wno-override-init -I.
+COMMON_CFLAGS := -std=c11 -MMD -MP -I/usr/local/include -D_GNU_SOURCE -Wall -Wextra -Werror -Wno-format-truncation -Wno-override-init -I.
 COMMON_LDFLAGS := -pthread -L/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib -lm
 COMMON_SRCS := $(sort $(wildcard *.c))
 CFLAGS ?= -O3 -mtune=native -funroll-loops
@@ -207,6 +208,9 @@ LCOMMON_ARCH := libhfcommon/libhfcommon.a
 LNETDRIVER_SRCS := $(sort $(wildcard libhfnetdriver/*.c))
 LNETDRIVER_OBJS := $(LNETDRIVER_SRCS:.c=.o)
 LNETDRIVER_ARCH := libhfnetdriver/libhfnetdriver.a
+
+DEPS := $(OBJS:.o=.d) $(LHFUZZ_OBJS:.o=.d) $(LCOMMON_OBJS:.o=.d) $(LNETDRIVER_OBJS:.o=.d)
+-include $(DEPS)
 
 # Respect external user defines
 REALOS_UPPER = $(shell echo $(REALOS) | tr '[:lower:]' '[:upper:]')

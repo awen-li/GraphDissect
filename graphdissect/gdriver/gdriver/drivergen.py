@@ -234,7 +234,10 @@ class Driver:
             "id": self.id,
             "name": self.name,
             "driver": self.driver,
-            "args": self.base_args + self.args,
+            # Persist the exact argv tokens used during calibration. Older
+            # profiles stored chunks such as "-c conf/min.lua" as one JSON
+            # element even though execution does not pass through a shell.
+            "args": self.base_args + self.flatten_args(),
             "seed_dir": self.seed_dir,
             "output": self.output,
             "priority": self.priority,
@@ -339,8 +342,14 @@ class DriverGenerator:
                 dst = os.path.join(seed_path, f"seed{seed_no}")
                 seed_no += 1
 
-                # If a link/file already exists there, skip (do not overwrite)
-                if os.path.exists(dst) or os.path.islink(dst):
+                # Preserve regular files, but refresh stale or relocated links.
+                # Packaged benchmark artifacts may contain absolute seed links
+                # from a different checkout path.
+                if os.path.islink(dst):
+                    if os.path.realpath(dst) == src_abs:
+                        continue
+                    os.unlink(dst)
+                elif os.path.exists(dst):
                     continue
 
                 try:

@@ -58,8 +58,8 @@ wllvm_compile() {
 hfuzz_compile() {
   export CC="hfuzz-clang"
   export CXX="hfuzz-clang++"
-  export CFLAGS="-g -O2 -fsanitize-coverage=trace-pc-guard -finstrument-functions"
-  export CXXFLAGS="-g -O2 -fsanitize-coverage=trace-pc-guard -finstrument-functions"
+  export CFLAGS="-g -O2 -fsanitize-coverage=trace-pc-guard -finstrument-functions-after-inlining"
+  export CXXFLAGS="-g -O2 -fsanitize-coverage=trace-pc-guard -finstrument-functions-after-inlining"
   export LDFLAGS=""
   export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}
 
@@ -84,7 +84,7 @@ hfuzz_compile() {
     make -j"$(nproc)"
   )
 
-  copy_executable "$build_dir" "${executables[@]}"
+  copy_executable "$build_dir/bin" "${executables[@]}"
 }
 
 if [ "$Action" == "clean" ]; then
@@ -106,4 +106,3 @@ fi
 initialize
 cd "$ROOT"
 compile
-

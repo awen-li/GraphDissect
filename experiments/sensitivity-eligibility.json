@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "preregistered_before_outcomes": true,
+  "base_seed": 20260416,
+  "selection_rule": "Among format-compatible validation subjects, select the lowest, median, and highest total driver counts using metadata only.",
+  "corpus_sampling": "One preregistered nested sample per subject; smaller corpora are prefixes of larger corpora.",
+  "portfolio_sampling": "One preregistered nested portfolio per subject at sizes 1, largest power of two not exceeding half, and all drivers.",
+  "subjects": [
+    {"benchmark": "snort3", "executable": "snort", "selected": true, "eligible": true, "compatible_driver_ids": [1, 2, 3], "corpus_sizes": [5, 10, 20], "portfolio_sizes": [1, 4, 9], "rationale": "Lowest total driver count among format-compatible validation subjects; selected modes consume offline PCAP inputs."},
+    {"benchmark": "ffmpeg", "executable": "ffmpeg", "selected": false, "eligible": true, "compatible_driver_ids": [1, 9, 12], "corpus_sizes": [5, 10, 20], "portfolio_sizes": [1, 8, 19], "rationale": "Not selected by the preregistered low/median/high driver-count rule."},
+    {"benchmark": "git", "executable": "git", "selected": false, "eligible": false, "compatible_driver_ids": [], "corpus_sizes": [], "portfolio_sizes": [1, 2, 6], "rationale": "Subcommands consume semantically incompatible patch, config, blob, diff, and pattern inputs."},
+    {"benchmark": "xpdf", "executable": "pdftops", "selected": true, "eligible": true, "compatible_driver_ids": [1, 2, 10], "corpus_sizes": [3, 5, 10], "portfolio_sizes": [1, 32, 66], "rationale": "Highest total driver count among format-compatible validation subjects; selected modes consume PDF documents."},
+    {"benchmark": "cppcheck", "executable": "cppcheck", "selected": false, "eligible": true, "compatible_driver_ids": [1, 8, 11], "corpus_sizes": [10, 25, 50], "portfolio_sizes": [1, 16, 48], "rationale": "Not selected by the preregistered low/median/high driver-count rule."},
+    {"benchmark": "cpython3", "executable": "python", "selected": false, "eligible": true, "compatible_driver_ids": [1, 10, 18], "corpus_sizes": [10, 20, 40], "portfolio_sizes": [1, 8, 23], "rationale": "Not selected by the preregistered low/median/high driver-count rule."},
+    {"benchmark": "upx", "executable": "upx", "selected": true, "eligible": true, "compatible_driver_ids": [1, 3, 4], "corpus_sizes": [3, 5, 9], "portfolio_sizes": [1, 8, 22], "rationale": "Median total driver count among format-compatible validation subjects; selected modes consume executable/archive inputs accepted by UPX."},
+    {"benchmark": "hdf5", "executable": "h5dump", "selected": false, "eligible": true, "compatible_driver_ids": [1, 3, 8], "corpus_sizes": [5, 10, 20], "portfolio_sizes": [1, 4, 12], "rationale": "Not selected by the preregistered low/median/high driver-count rule."}
+  ]
+}

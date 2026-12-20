@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "subjects": [
+    {
+      "domain": "archive_and_compression",
+      "benchmark": "upx",
+      "executable": "upx",
+      "function_count": 5824,
+      "driver_count": 22,
+      "path": "benchmarks/upx/upx",
+      "best_driver_id": 1
+    }
+  ]
+}

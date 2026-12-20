@@ -1,6 +1,25 @@
 #include <cmath>
+#include <fstream>
+#include <string>
 #include "scheduler.h"
 #include "driver.h"
+
+static uint64_t readCfgEdges(const string& benchPath, uint64_t fallback)
+{
+    std::ifstream input(benchPath + "/driver_runtimes/overview.stat");
+    std::string line;
+    if (!std::getline(input, line)) return fallback;
+    const std::string marker = "edges:";
+    const size_t begin = line.find(marker);
+    if (begin == std::string::npos) return fallback;
+    const size_t value_begin = begin + marker.size();
+    const size_t value_end = line.find(',', value_begin);
+    try {
+        return std::stoull(line.substr(value_begin, value_end - value_begin));
+    } catch (const std::exception&) {
+        return fallback;
+    }
+}
 
 
 SyncStats Scheduler::synchronizeGraphs()
@@ -17,14 +36,20 @@ SyncStats Scheduler::synchronizeGraphs()
 
     // 2. sync edge hit num to graph
     unsigned newHitEdges = synchronizeEdges(updatedNodes, activeDriver);
+    const uint64_t cfgEdges = readCfgEdges(benchPath, lastCfgEdges);
     stats.newNodes = newHitNodes;
-    stats.newEdges = newHitEdges;
+    stats.newCallEdges = newHitEdges;
+    stats.newCfgEdges = cfgEdges >= lastCfgEdges ? cfgEdges - lastCfgEdges : 0;
     stats.totalNodes = totalHitNodes;
+    stats.totalCfgEdges = cfgEdges;
+    lastCfgEdges = cfgEdges;
 
     std::cout << "[Scheduler] Switched to driver " << activeDriver
               << "[" <<totalHitNodes<<" / "<<getGraphSize()<<"]"
               << " (updated " << updatedNodes.size() 
-              << " nodes with newly discovered "<<newHitNodes<<" nodes and "<<newHitEdges<<" edges)\n";
+              << " nodes with newly discovered " << newHitNodes
+              << " nodes, " << newHitEdges << " call-graph edges, and "
+              << stats.newCfgEdges << " CFG edges)\n";
     return stats;
 }
 

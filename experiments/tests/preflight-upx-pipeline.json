@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "protocol_id": "analysis-pipeline-smoke",
+  "trials": 1,
+  "base_seed": 20260416,
+  "segment_seconds": 15,
+  "continuous_campaigns": true,
+  "analysis_pipeline": ["statistics", "graph_sensitivity", "crash_replay"],
+  "experiments": {
+    "preflight": {
+      "duration_seconds": 15,
+      "checkpoint_seconds": 15,
+      "window_seconds": 5,
+      "analysis_checkpoints_seconds": [15],
+      "conditions": [
+        {"name": "multi", "schedule": "fixed_round_robin", "queue": "shared"},
+        {"name": "single", "schedule": "single", "queue": "shared", "requires_best_driver": true}
+      ]
+    }
+  }
+}

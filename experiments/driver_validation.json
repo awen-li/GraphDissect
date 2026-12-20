@@ -1,0 +1,10 @@
+{
+  "source": "Author-reported aggregate counts for the original driver inventory",
+  "unit": "One driver configuration assessed by both authors before reconciliation",
+  "assessment": "Each author independently judged the configuration acceptable or requiring correction.",
+  "agreement_rule": "Both authors gave the same overall initial judgment.",
+  "criteria": ["execution mode", "option compatibility", "required auxiliary files", "input format"],
+  "configurations": 854,
+  "initial_agreements": 837,
+  "initial_disagreements": 17
+}

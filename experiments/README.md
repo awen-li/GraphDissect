@@ -3,6 +3,17 @@
 This directory defines the outcome-independent eight-executable validation
 set and the campaign matrix for the TOSEM revision.
 
+## Driver validation
+
+Run `python3 tools/experiments/driver_agreement.py` from the repository root
+to recompute the agreement and disagreement percentages in Section 4.4.2.
+`experiments/driver_validation.json` contains the authors' aggregate counts
+before reconciliation. Each configuration contributes once. The calculation
+uses all 854 configurations, including those subsequently corrected.
+The separate duplicate audit covers 205 profiles on eight executables.
+
+## Controlled experiments
+
 The normal workflow uses only two entry scripts:
 
 ```sh
